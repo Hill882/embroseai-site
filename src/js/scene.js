@@ -10,20 +10,23 @@ const DESK = 0x1a2438;
 // Presence like the old Approval Floor: scene stays visible around type.
 // Approve steers into empty pockets. Dim is mild — quieter, never vanished.
 const STATIONS = {
-  // e61863d pocket framing — cluster entirely right of CTAs / below H1. Do not dolly into the copy.
+  // Hero locked (0383de5 pocket). Later stations restore e61863d cameras/dims —
+  // looking far right of the desk put the desk on the left of the screen.
   hero:     { cam: [0.8, 5.9, 9.4], look: [5.0, 3.4, 0.0], approve: [9.15, 0, 1.8], dim: 0 },
   demo:     { cam: [-4.0, 2.7, 5.4], look: [-2.4, 0.7, -0.6], approve: [-2.6, 0, -1.0], dim: 0.05 },
-  // Park the desk right of / below the pricing cards — no labeled faces through card faces
-  automate: { cam: [6.5, 3.6, 9.8], look: [18.5, -5.2, 4.2], approve: [19.2, 0, 4.4], dim: 0.28 },
-  services: { cam: [6.8, 3.4, 9.6], look: [19.0, -5.5, 4.4], approve: [19.8, 0, 4.6], dim: 0.3 },
-  crew:     { cam: [6.6, 3.5, 9.7], look: [18.7, -5.35, 4.3], approve: [19.5, 0, 4.5], dim: 0.32 },
-  local:    { cam: [0.8, 5.6, 9.4], look: [4.9, 3.0, -0.1], approve: [9.1, 0, 1.45], dim: 0.22 },
-  how:      { cam: [6.5, 3.5, 9.7], look: [18.6, -5.3, 4.25], approve: [19.4, 0, 4.45], dim: 0.3 },
+  // e61863d cams/dims, look nudged left+up so the further-right cluster parks
+  // right of / below the card row — not through eyebrow, H2, or card faces.
+  automate: { cam: [0.4, 7.2, 15.5], look: [-0.7, 0.9, -5.2], approve: [1.0, 0, -4.5], dim: 0.34 },
+  services: { cam: [0.5, 7.6, 16.2], look: [-0.8, 1.0, -5.5], approve: [0.8, 0, -5.0], dim: 0.42 },
+  crew:     { cam: [0.5, 7.8, 16.5], look: [-0.75, 0.95, -5.7], approve: [0.8, 0, -5.2], dim: 0.44 },
+  local:    { cam: [0.8, 5.6, 9.4], look: [4.9, 3.0, -0.1], approve: [8.7, 0, 1.6], dim: 0.22 },
+  how:      { cam: [0.4, 7.4, 15.8], look: [-0.7, 0.9, -5.3], approve: [0.9, 0, -4.6], dim: 0.38 },
   about:    { cam: [0.4, 7.5, 16.0], look: [0.5, 0.1, -5.8], approve: [0.8, 0, -4.8], dim: 0.4 },
   faq:      { cam: [0.5, 8.0, 16.8], look: [0.4, 0.1, -6.4], approve: [0.7, 0, -5.4], dim: 0.48 },
   contact:  { cam: [0.3, 6.8, 15.2], look: [0.3, -0.1, -6.0], approve: [0.6, 0, -5.0], dim: 0.36 }
 };
-const TICKET_POS = [-2.5, 1.25, 0.5];
+// e61863d base, nudged camera-left so the paper sits in the gap left of #demo .demo
+const TICKET_POS = [-3.55, 1.35, 0.15];
 
 function v3(a) { return new THREE.Vector3(a[0], a[1], a[2]); }
 
@@ -59,25 +62,28 @@ function canvasTexture(draw, w, h) {
   return tex;
 }
 
-function makeTicketTexture({ title, meta, amount, status, statusColor }) {
-  return canvasTexture((ctx) => {
-    ctx.fillStyle = '#f4f7fc';
-    roundRect(ctx, 16, 16, 992, 480, 28); ctx.fill();
-    ctx.strokeStyle = 'rgba(11,20,36,0.16)'; ctx.lineWidth = 4; ctx.stroke();
-    ctx.fillStyle = statusColor || '#8fb4ff';
-    roundRect(ctx, 48, 48, 240, 56, 14); ctx.fill();
-    ctx.fillStyle = '#0b1424';
-    ctx.font = '600 32px "IBM Plex Sans", system-ui, sans-serif';
-    ctx.fillText(status || '', 72, 86);
-    ctx.font = '800 60px Syne, system-ui, sans-serif';
-    ctx.fillText(title || '', 48, 200);
-    ctx.fillStyle = '#4a5870';
-    ctx.font = '500 30px "IBM Plex Sans", system-ui, sans-serif';
-    wrapText(ctx, meta || '', 48, 260, 920, 40);
-    ctx.fillStyle = '#0b5fff';
-    ctx.font = '700 58px Syne, system-ui, sans-serif';
-    ctx.fillText(amount || '', 48, 430);
-  }, 1024, 512);
+function paintTicket(ctx, { title, meta, amount, status, statusColor }) {
+  ctx.clearRect(0, 0, 1024, 512);
+  ctx.fillStyle = '#f4f7fc';
+  roundRect(ctx, 16, 16, 992, 480, 28); ctx.fill();
+  ctx.strokeStyle = 'rgba(11,20,36,0.16)'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.fillStyle = statusColor || '#8fb4ff';
+  roundRect(ctx, 48, 48, 240, 56, 14); ctx.fill();
+  ctx.fillStyle = '#0b1424';
+  ctx.font = '600 32px "IBM Plex Sans", system-ui, sans-serif';
+  ctx.fillText(status || '', 72, 86);
+  ctx.font = '800 56px Syne, system-ui, sans-serif';
+  ctx.fillText(title || '', 48, 200);
+  ctx.fillStyle = '#4a5870';
+  ctx.font = '500 30px "IBM Plex Sans", system-ui, sans-serif';
+  wrapText(ctx, meta || '', 48, 260, 920, 40);
+  ctx.fillStyle = '#0b5fff';
+  ctx.font = '700 58px Syne, system-ui, sans-serif';
+  ctx.fillText(amount || '', 48, 430);
+}
+
+function makeTicketTexture(data) {
+  return canvasTexture((ctx) => paintTicket(ctx, data || {}), 1024, 512);
 }
 
 function makePhoneFace() {
@@ -422,13 +428,16 @@ export function createFloor(canvas) {
   // Titles live on the object faces (phone / quote / calendar / messages / approve) — no floating plaques through the H1
 
   const ticketMat = new THREE.MeshBasicMaterial({
-    color: 0xffffff, transparent: true, depthWrite: false, side: THREE.DoubleSide
+    color: 0xffffff, transparent: true, opacity: 1, depthTest: false, depthWrite: false, side: THREE.DoubleSide
   });
   const ticket = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.85), ticketMat);
   ticket.position.set(...TICKET_POS);
   ticket.scale.setScalar(0);
+  ticket.renderOrder = 10;
+  ticket.frustumCulled = false;
   scene.add(ticket);
   let ticketTex = null;
+  let ticketCanvas = null;
   let onDemo = false;
 
   const camCur = v3(STATIONS.hero.cam);
@@ -470,7 +479,9 @@ export function createFloor(canvas) {
   }
 
   function syncTicketVisibility() {
-    ticket.scale.setScalar(onDemo && ticketTex ? 1 : 0);
+    const show = !!(onDemo && ticketTex);
+    ticket.scale.setScalar(show ? 1 : 0);
+    ticket.visible = show;
   }
 
   function tick() {
@@ -574,15 +585,22 @@ export function createFloor(canvas) {
     },
     setTicket(data) {
       if (!data) {
-        if (ticketTex) { ticketTex.dispose(); ticketTex = null; }
         ticket.scale.setScalar(0);
+        ticket.visible = false;
         approvedGlow = false;
         setApproveVisual(false);
+        syncTicketVisibility();
         return;
       }
-      if (ticketTex) ticketTex.dispose();
-      ticketTex = makeTicketTexture(data);
-      ticketMat.map = ticketTex;
+      // Redraw the same canvas so successive demo steps never leave a stale GPU map.
+      if (!ticketCanvas) {
+        ticketTex = makeTicketTexture(data);
+        ticketCanvas = ticketTex.image;
+        ticketMat.map = ticketTex;
+      } else {
+        paintTicket(ticketCanvas.getContext('2d'), data);
+        ticketTex.needsUpdate = true;
+      }
       ticketMat.needsUpdate = true;
       syncTicketVisibility();
       approvedGlow = (data.status || '').toUpperCase() === 'APPROVED';
