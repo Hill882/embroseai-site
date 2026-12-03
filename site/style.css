@@ -290,8 +290,8 @@ html.floor-on .crew-close.shade::before{
 }
 html.floor-on .demo-intro.shade::before{inset:-18px -28px -48px -24px;background:rgba(7,12,22,.86);border-radius:28px}
 html.floor-on .hero-copy.shade::before{
-  inset:-28px -36px -4px -28px;
-  background:linear-gradient(180deg,rgba(7,12,22,.9) 0%,rgba(7,12,22,.88) 80%,rgba(7,12,22,.45) 94%,transparent 100%);
+  inset:-28px -40px -10px -28px;
+  background:linear-gradient(105deg,rgba(7,12,22,.96) 0%,rgba(7,12,22,.94) 58%,rgba(7,12,22,.55) 82%,rgba(7,12,22,.08) 100%);
   border-radius:32px;
 }
 html.floor-on .local-grid > .shade::before,
@@ -299,10 +299,21 @@ html.floor-on .about-grid > .shade::before{inset:-20px -28px -36px;background:rg
 .sec-head{margin-bottom:28px}
 .sec-head .lead{margin-bottom:0}
 
-/* Mobile 2D stage: keep the floor in the lower viewport, fade under type */
+/* Mobile 2D stage: only the lower band — keep type/CTAs clear of the desk */
 html.stage-2d #floor{
-  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.12) 36%,rgba(0,0,0,.55) 58%,#000 78%);
-  mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.12) 36%,rgba(0,0,0,.55) 58%,#000 78%);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,transparent 84%,rgba(0,0,0,.5) 90%,#000 95%);
+  mask-image:linear-gradient(to bottom,transparent 0%,transparent 84%,rgba(0,0,0,.5) 90%,#000 95%);
+}
+/* Pricing cards sit on an opaque plate so the desk never punches through */
+html.floor-on .cards .card{background:rgba(16,27,48,.97)}
+html.floor-on .services .cards{
+  position:relative;z-index:1;
+  isolation:isolate;
+}
+html.floor-on .services .cards::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;inset:-18px -12px -24px;
+  background:radial-gradient(ellipse at 50% 40%,rgba(7,12,22,.9) 0%,rgba(7,12,22,.72) 55%,transparent 80%);
+  border-radius:28px;
 }
 
 /* Kinetic type on mobile — no GSAP/motion.js */
