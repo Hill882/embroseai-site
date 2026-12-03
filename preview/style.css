@@ -271,7 +271,7 @@ body.has-cursor,body.has-cursor a,body.has-cursor button{cursor:none}
   .display .char{transform:none!important;opacity:1!important}
 }
 
-/* Plates behind typography so the floor/gate never cut through readable text */
+/* Plates behind typography so the desk scene never cuts through readable text */
 html.floor-on .shade{position:relative;z-index:1;isolation:isolate}
 html.floor-on .shade::before{
   content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:28px;
