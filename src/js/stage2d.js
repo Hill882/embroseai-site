@@ -105,120 +105,165 @@ export function initMobileStage(canvas) {
     ctx.restore();
   }
 
-  function drawPhone(ctx, x, y, s, dpr) {
-    const bw = 62 * dpr * s;
-    const bh = 48 * dpr * s;
+  // Title fonts at scale=1 (CSS px). Widths are measured so the row fits 390 with ≥12px side margin.
+  const TITLE_FONT = {
+    phone: '800 8px Syne, system-ui, sans-serif',
+    quote: '800 7px Syne, system-ui, sans-serif',
+    schedule: '800 6.5px Syne, system-ui, sans-serif',
+    messages: '800 9px Syne, system-ui, sans-serif',
+    approve: '800 11px Syne, system-ui, sans-serif'
+  };
+  const TITLE_PAD = 12; // CSS px horizontal padding inside each card
+
+  function measureRowWidths(measureCtx, dpr) {
+    // Fonts are authored in CSS px; measure in bitmap px then convert back to CSS.
+    const wOf = (font, text) => {
+      measureCtx.font = font.replace(/(\d+(?:\.\d+)?)px/, (_, n) => `${(+n) * dpr}px`);
+      return measureCtx.measureText(text).width / dpr;
+    };
+    return {
+      phone: Math.ceil(Math.max(wOf(TITLE_FONT.phone, 'Missed call'), wOf('500 7.5px "IBM Plex Sans", system-ui, sans-serif', 'Shop phone')) + TITLE_PAD),
+      quote: Math.ceil(wOf(TITLE_FONT.quote, 'Waiting quote') + TITLE_PAD),
+      schedule: Math.ceil(Math.max(
+        wOf(TITLE_FONT.schedule, "Today's schedule"),
+        wOf('600 7.5px "IBM Plex Sans", system-ui, sans-serif', '11:30 Follow-up')
+      ) + TITLE_PAD),
+      messages: Math.ceil(Math.max(
+        wOf(TITLE_FONT.messages, 'Messages'),
+        wOf('500 7px "IBM Plex Sans", system-ui, sans-serif', 'Send the quote?')
+      ) + TITLE_PAD),
+      approve: Math.ceil(Math.max(
+        wOf(TITLE_FONT.approve, 'Approve'),
+        wOf('500 7.5px "IBM Plex Sans", system-ui, sans-serif', 'Person decides')
+      ) + TITLE_PAD)
+    };
+  }
+
+  function drawPhone(ctx, x, y, s, dpr, bwCss) {
+    const bw = bwCss * dpr * s;
+    const bh = 50 * dpr * s;
     ctx.save();
     ctx.translate(x, y);
-    roundRect(ctx, -bw / 2, -bh / 2 + 10 * dpr * s, bw, bh, 7 * dpr * s);
+    roundRect(ctx, -bw / 2, -bh / 2 + 8 * dpr * s, bw, bh, 7 * dpr * s);
     ctx.fillStyle = '#151f32';
     ctx.fill();
-    roundRect(ctx, -bw * 0.34, -bh / 2 - 2 * dpr * s, bw * 0.68, 16 * dpr * s, 8 * dpr * s);
+    roundRect(ctx, -bw * 0.32, -bh / 2 - 2 * dpr * s, bw * 0.64, 14 * dpr * s, 7 * dpr * s);
     ctx.fillStyle = '#1c273c';
     ctx.fill();
     ctx.fillStyle = '#0a1220';
-    roundRect(ctx, -bw / 2 + 7 * dpr * s, -bh / 2 + 16 * dpr * s, bw - 14 * dpr * s, 24 * dpr * s, 4 * dpr * s);
+    roundRect(ctx, -bw / 2 + 5 * dpr * s, -bh / 2 + 14 * dpr * s, bw - 10 * dpr * s, 24 * dpr * s, 4 * dpr * s);
+    ctx.fill();
+    ctx.fillStyle = '#19a35b';
+    ctx.beginPath();
+    ctx.arc(0, -bh / 2 + 20 * dpr * s, 4.5 * dpr * s, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#ffb347';
-    ctx.font = `800 ${11 * dpr * s}px Syne, system-ui, sans-serif`;
+    ctx.font = TITLE_FONT.phone.replace(/(\d+(?:\.\d+)?)px/, (_, n) => `${(+n) * dpr * s}px`);
     ctx.textAlign = 'center';
-    ctx.fillText('Missed call', 0, -bh / 2 + 34 * dpr * s);
+    ctx.fillText('Missed call', 0, -bh / 2 + 36 * dpr * s);
+    ctx.fillStyle = '#9aa8c0';
+    ctx.font = `500 ${7.5 * dpr * s}px "IBM Plex Sans", system-ui, sans-serif`;
+    ctx.fillText('Shop phone', 0, -bh / 2 + 47 * dpr * s);
     ctx.textAlign = 'start';
     ctx.restore();
   }
 
-  function drawQuote(ctx, x, y, s, dpr) {
-    const pw = 86 * dpr * s;
-    const ph = 96 * dpr * s;
+  function drawQuote(ctx, x, y, s, dpr, bwCss) {
+    const pw = bwCss * dpr * s;
+    const ph = 66 * dpr * s;
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(-0.06);
     ctx.fillStyle = '#edf1f8';
-    ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
+    roundRect(ctx, -pw / 2, -ph / 2, pw, ph, 6 * dpr * s);
+    ctx.fill();
     ctx.fillStyle = '#ffb347';
-    roundRect(ctx, -pw / 2 + 6 * dpr * s, -ph / 2 + 8 * dpr * s, pw - 12 * dpr * s, 22 * dpr * s, 5 * dpr * s);
+    roundRect(ctx, -pw / 2 + 4 * dpr * s, -ph / 2 + 5 * dpr * s, pw - 8 * dpr * s, 16 * dpr * s, 4 * dpr * s);
     ctx.fill();
     ctx.fillStyle = '#0b1424';
-    ctx.font = `800 ${11 * dpr * s}px Syne, system-ui, sans-serif`;
-    ctx.fillText('Waiting quote', -pw / 2 + 10 * dpr * s, -ph / 2 + 24 * dpr * s);
-    ctx.fillStyle = '#0b1424';
-    ctx.font = `800 ${13 * dpr * s}px Syne, system-ui, sans-serif`;
-    ctx.fillText('Quote', -pw / 2 + 8 * dpr * s, -ph / 2 + 48 * dpr * s);
+    ctx.font = TITLE_FONT.quote.replace(/(\d+(?:\.\d+)?)px/, (_, n) => `${(+n) * dpr * s}px`);
+    ctx.textAlign = 'center';
+    ctx.fillText('Waiting quote', 0, -ph / 2 + 17 * dpr * s);
+    ctx.font = `700 ${10 * dpr * s}px Syne, system-ui, sans-serif`;
+    ctx.fillText('Quote', 0, -ph / 2 + 38 * dpr * s);
     ctx.fillStyle = '#5a6a82';
-    ctx.font = `500 ${10 * dpr * s}px "IBM Plex Sans", system-ui, sans-serif`;
-    ctx.fillText('Service visit', -pw / 2 + 8 * dpr * s, -ph / 2 + 68 * dpr * s);
-    ctx.fillText('Ready to send', -pw / 2 + 8 * dpr * s, -ph / 2 + 82 * dpr * s);
+    ctx.font = `500 ${7.5 * dpr * s}px "IBM Plex Sans", system-ui, sans-serif`;
+    ctx.fillText('Ready to send', 0, -ph / 2 + 52 * dpr * s);
+    ctx.textAlign = 'start';
     ctx.restore();
   }
 
-  function drawSchedule(ctx, x, y, s, dpr) {
-    const cw = 118 * dpr * s;
-    const ch = 92 * dpr * s;
+  function drawSchedule(ctx, x, y, s, dpr, bwCss) {
+    const cw = bwCss * dpr * s;
+    const ch = 68 * dpr * s;
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(0.04);
-    roundRect(ctx, -cw / 2, -ch / 2, cw, ch, 8 * dpr * s);
+    roundRect(ctx, -cw / 2, -ch / 2, cw, ch, 7 * dpr * s);
     ctx.fillStyle = '#101b30';
     ctx.fill();
     ctx.fillStyle = '#0b5fff';
-    ctx.fillRect(-cw / 2, -ch / 2, cw, 22 * dpr * s);
+    ctx.fillRect(-cw / 2, -ch / 2, cw, 16 * dpr * s);
     ctx.fillStyle = '#fff';
-    ctx.font = `800 ${10 * dpr * s}px Syne, system-ui, sans-serif`;
-    ctx.fillText("Today's schedule", -cw / 2 + 6 * dpr * s, -ch / 2 + 15 * dpr * s);
+    ctx.font = TITLE_FONT.schedule.replace(/(\d+(?:\.\d+)?)px/, (_, n) => `${(+n) * dpr * s}px`);
+    ctx.textAlign = 'center';
+    ctx.fillText("Today's schedule", 0, -ch / 2 + 12 * dpr * s);
+    ctx.textAlign = 'start';
     const rows = [['9:00', 'Estimate'], ['11:30', 'Follow-up'], ['2:00', 'Site visit']];
     rows.forEach(([time, job], i) => {
-      const yy = -ch / 2 + 30 * dpr * s + i * 20 * dpr * s;
+      const yy = -ch / 2 + 22 * dpr * s + i * 14 * dpr * s;
       ctx.fillStyle = i === 1 ? 'rgba(255,179,71,0.24)' : 'rgba(11,95,255,0.14)';
-      roundRect(ctx, -cw / 2 + 6 * dpr * s, yy, cw - 12 * dpr * s, 16 * dpr * s, 3 * dpr * s);
+      roundRect(ctx, -cw / 2 + 4 * dpr * s, yy, cw - 8 * dpr * s, 12 * dpr * s, 3 * dpr * s);
       ctx.fill();
       ctx.fillStyle = '#e8eefb';
-      ctx.font = `600 ${9 * dpr * s}px "IBM Plex Sans", system-ui, sans-serif`;
-      ctx.fillText(`${time}  ${job}`, -cw / 2 + 10 * dpr * s, yy + 11 * dpr * s);
+      ctx.font = `600 ${7.5 * dpr * s}px "IBM Plex Sans", system-ui, sans-serif`;
+      ctx.fillText(`${time} ${job}`, -cw / 2 + 7 * dpr * s, yy + 9 * dpr * s);
     });
     ctx.restore();
   }
 
-  function drawMessages(ctx, x, y, s, dpr) {
-    const mw = 118 * dpr * s;
-    const mh = 78 * dpr * s;
+  function drawMessages(ctx, x, y, s, dpr, bwCss) {
+    const mw = bwCss * dpr * s;
+    const mh = 60 * dpr * s;
     ctx.save();
     ctx.translate(x, y);
-    roundRect(ctx, -mw / 2, -mh / 2, mw, mh, 8 * dpr * s);
+    roundRect(ctx, -mw / 2, -mh / 2, mw, mh, 7 * dpr * s);
     ctx.fillStyle = '#101b30';
     ctx.fill();
     ctx.fillStyle = '#e8eefb';
-    ctx.font = `800 ${13 * dpr * s}px Syne, system-ui, sans-serif`;
-    ctx.fillText('Messages', -mw / 2 + 10 * dpr * s, -mh / 2 + 20 * dpr * s);
+    ctx.font = TITLE_FONT.messages.replace(/(\d+(?:\.\d+)?)px/, (_, n) => `${(+n) * dpr * s}px`);
+    ctx.textAlign = 'center';
+    ctx.fillText('Messages', 0, -mh / 2 + 16 * dpr * s);
     ctx.fillStyle = '#ffb347';
-    ctx.font = `600 ${10 * dpr * s}px "IBM Plex Sans", system-ui, sans-serif`;
-    ctx.fillText('Waiting', -mw / 2 + 10 * dpr * s, -mh / 2 + 36 * dpr * s);
+    ctx.font = `600 ${7.5 * dpr * s}px "IBM Plex Sans", system-ui, sans-serif`;
+    ctx.fillText('Waiting', 0, -mh / 2 + 32 * dpr * s);
     ctx.fillStyle = '#9aa8c0';
-    ctx.font = `500 ${10 * dpr * s}px "IBM Plex Sans", system-ui, sans-serif`;
-    ctx.fillText('Can you send the quote?', -mw / 2 + 10 * dpr * s, -mh / 2 + 54 * dpr * s);
-    ctx.fillText('Missed · call back', -mw / 2 + 10 * dpr * s, -mh / 2 + 68 * dpr * s);
+    ctx.font = `500 ${7 * dpr * s}px "IBM Plex Sans", system-ui, sans-serif`;
+    ctx.fillText('Send the quote?', 0, -mh / 2 + 46 * dpr * s);
+    ctx.textAlign = 'start';
     ctx.restore();
   }
 
-  function drawApprove(ctx, x, y, s, dpr, approved, pulse) {
-    const aw = 128 * dpr * s;
-    const ah = 64 * dpr * s;
+  function drawApprove(ctx, x, y, s, dpr, bwCss, approved, pulse) {
+    const aw = bwCss * dpr * s;
+    const ah = 52 * dpr * s;
     const edge = approved ? '#19a35b' : '#ffb347';
     ctx.save();
     ctx.translate(x, y);
-    roundRect(ctx, -aw / 2, -ah / 2, aw, ah, 10 * dpr * s);
+    roundRect(ctx, -aw / 2, -ah / 2, aw, ah, 8 * dpr * s);
     ctx.fillStyle = '#101b30';
     ctx.fill();
     ctx.strokeStyle = edge;
     ctx.globalAlpha = 0.75 + pulse * 0.25;
-    ctx.lineWidth = 2.8 * dpr * s;
+    ctx.lineWidth = 2.2 * dpr * s;
     ctx.stroke();
     ctx.globalAlpha = 1;
     ctx.fillStyle = '#e8eefb';
-    ctx.font = `800 ${16 * dpr * s}px Syne, system-ui, sans-serif`;
-    ctx.fillText(approved ? 'Approved' : 'Approve', -aw / 2 + 12 * dpr * s, -2 * dpr * s);
+    ctx.font = TITLE_FONT.approve.replace(/(\d+(?:\.\d+)?)px/, (_, n) => `${(+n) * dpr * s}px`);
+    ctx.textAlign = 'center';
+    ctx.fillText(approved ? 'Approved' : 'Approve', 0, -2 * dpr * s);
     ctx.fillStyle = '#9aa8c0';
-    ctx.font = `500 ${10 * dpr * s}px "IBM Plex Sans", system-ui, sans-serif`;
-    ctx.fillText(approved ? 'Person signed off' : 'Person decides', -aw / 2 + 12 * dpr * s, 18 * dpr * s);
+    ctx.font = `500 ${7.5 * dpr * s}px "IBM Plex Sans", system-ui, sans-serif`;
+    ctx.fillText(approved ? 'Person signed off' : 'Person decides', 0, 14 * dpr * s);
+    ctx.textAlign = 'start';
     ctx.restore();
   }
 
@@ -284,30 +329,37 @@ export function initMobileStage(canvas) {
       ctx.strokeStyle = 'rgba(11,95,255,0.55)';
       ctx.lineWidth = 2 * dpr;
       ctx.beginPath();
-      ctx.moveTo(w * 0.06, (gy0 + gy1) / 2 + 28 * dpr);
-      ctx.lineTo(w * 0.94, (gy0 + gy1) / 2 + 22 * dpr);
+      ctx.moveTo(14 * dpr, (gy0 + gy1) / 2 + 28 * dpr);
+      ctx.lineTo(w - 14 * dpr, (gy0 + gy1) / 2 + 22 * dpr);
       ctx.stroke();
     }
 
     // Five labeled objects: clear row in the SCROLL→Approval Floor gap only.
-    // Never under SCROLL, never under intro type, never clipped by the demo card.
+    // Size from measured title widths so all five fit inside the screen with ≥12px side margin.
     if (inGap) {
       const bob = Math.sin(t * 1.6);
-      const rowY = ((gapTop + gapBot) / 2) * dpr + bob * 1.5 * dpr;
-      // Fit the row inside the gap height
-      const scale = Math.min(0.88, Math.max(0.58, (gapH - 24) / 150));
+      const rowY = ((gapTop + gapBot) / 2) * dpr + bob * 1.2 * dpr;
+      const cssW = canvas.clientWidth || window.innerWidth;
+      const side = 14;
+      const gapPx = 4;
+      const rowW = measureRowWidths(ctx, dpr);
+      const widths = [rowW.phone, rowW.quote, rowW.schedule, rowW.messages, rowW.approve];
+      const sum = widths.reduce((a, b) => a + b, 0) + gapPx * (widths.length - 1);
+      // Fit inside the screen with side margins; tiny safety so edges never kiss the viewport.
+      const scale = Math.min(1, (cssW - side * 2) / sum) * 0.98;
       const slots = [
-        (x, y, s) => drawPhone(ctx, x, y, s, dpr),
-        (x, y, s) => drawQuote(ctx, x, y, s, dpr),
-        (x, y, s) => drawSchedule(ctx, x, y, s, dpr),
-        (x, y, s) => drawMessages(ctx, x, y, s, dpr),
-        (x, y, s) => drawApprove(ctx, x, y, s, dpr, approved, pulse)
+        (x, y, s, bw) => drawPhone(ctx, x, y, s, dpr, bw),
+        (x, y, s, bw) => drawQuote(ctx, x, y, s, dpr, bw),
+        (x, y, s, bw) => drawSchedule(ctx, x, y, s, dpr, bw),
+        (x, y, s, bw) => drawMessages(ctx, x, y, s, dpr, bw),
+        (x, y, s, bw) => drawApprove(ctx, x, y, s, dpr, bw, approved, pulse)
       ];
-      const pad = 14 * dpr;
-      const usable = w - pad * 2;
+      let cursor = side * dpr;
       slots.forEach((draw, i) => {
-        const x = pad + usable * ((i + 0.5) / slots.length);
-        draw(x, rowY, scale);
+        const iw = widths[i] * dpr * scale;
+        const x = cursor + iw / 2;
+        draw(x, rowY, scale, widths[i]);
+        cursor += iw + gapPx * dpr;
       });
     }
 
