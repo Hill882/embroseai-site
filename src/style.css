@@ -300,10 +300,10 @@ html.floor-on .about-grid > .shade::before{inset:-20px -28px -36px;background:rg
 .sec-head{margin-bottom:28px}
 .sec-head .lead{margin-bottom:0}
 
-/* Mobile 2D stage: clear through hero type; reveal desk in the lower band (SCROLL zone) */
+/* Mobile 2D stage: clear through hero CTAs; reveal from ~upper-third so the SCROLL→demo gap shows */
 html.stage-2d #floor{
-  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,transparent 58%,rgba(0,0,0,.45) 70%,#000 82%);
-  mask-image:linear-gradient(to bottom,transparent 0%,transparent 58%,rgba(0,0,0,.45) 70%,#000 82%);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,transparent 24%,rgba(0,0,0,.5) 34%,#000 44%);
+  mask-image:linear-gradient(to bottom,transparent 0%,transparent 24%,rgba(0,0,0,.5) 34%,#000 44%);
 }
 /* Cards fully opaque + isolated — no scene text ghosts through pricing on mobile */
 html.floor-on .cards .card{

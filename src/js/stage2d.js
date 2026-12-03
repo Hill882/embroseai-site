@@ -128,41 +128,32 @@ export function initMobileStage(canvas) {
   }
 
   function drawQuote(ctx, x, y, s, dpr) {
-    const pw = 78 * dpr * s;
-    const ph = 100 * dpr * s;
+    const pw = 86 * dpr * s;
+    const ph = 96 * dpr * s;
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(-0.08);
+    ctx.rotate(-0.06);
     ctx.fillStyle = '#edf1f8';
     ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
+    ctx.fillStyle = '#ffb347';
+    roundRect(ctx, -pw / 2 + 6 * dpr * s, -ph / 2 + 8 * dpr * s, pw - 12 * dpr * s, 22 * dpr * s, 5 * dpr * s);
+    ctx.fill();
     ctx.fillStyle = '#0b1424';
-    ctx.font = `800 ${14 * dpr * s}px Syne, system-ui, sans-serif`;
-    ctx.fillText('Quote', -pw / 2 + 8 * dpr * s, -ph / 2 + 22 * dpr * s);
-    ctx.strokeStyle = '#0b5fff';
-    ctx.lineWidth = 2 * dpr * s;
-    ctx.beginPath();
-    ctx.moveTo(-pw / 2 + 8 * dpr * s, -ph / 2 + 28 * dpr * s);
-    ctx.lineTo(8 * dpr * s, -ph / 2 + 28 * dpr * s);
-    ctx.stroke();
+    ctx.font = `800 ${11 * dpr * s}px Syne, system-ui, sans-serif`;
+    ctx.fillText('Waiting quote', -pw / 2 + 10 * dpr * s, -ph / 2 + 24 * dpr * s);
+    ctx.fillStyle = '#0b1424';
+    ctx.font = `800 ${13 * dpr * s}px Syne, system-ui, sans-serif`;
+    ctx.fillText('Quote', -pw / 2 + 8 * dpr * s, -ph / 2 + 48 * dpr * s);
     ctx.fillStyle = '#5a6a82';
     ctx.font = `500 ${10 * dpr * s}px "IBM Plex Sans", system-ui, sans-serif`;
-    ctx.fillText('Service visit', -pw / 2 + 8 * dpr * s, -ph / 2 + 48 * dpr * s);
-    ctx.fillText('Labor + parts', -pw / 2 + 8 * dpr * s, -ph / 2 + 62 * dpr * s);
-    ctx.fillStyle = 'rgba(255,179,71,0.22)';
-    roundRect(ctx, -pw / 2 + 8 * dpr * s, ph / 2 - 30 * dpr * s, 56 * dpr * s, 18 * dpr * s, 4 * dpr * s);
-    ctx.fill();
-    ctx.strokeStyle = '#ffb347';
-    ctx.lineWidth = 1.5 * dpr * s;
-    ctx.stroke();
-    ctx.fillStyle = '#ffb347';
-    ctx.font = `800 ${11 * dpr * s}px Syne, system-ui, sans-serif`;
-    ctx.fillText('Waiting', -pw / 2 + 12 * dpr * s, ph / 2 - 16 * dpr * s);
+    ctx.fillText('Service visit', -pw / 2 + 8 * dpr * s, -ph / 2 + 68 * dpr * s);
+    ctx.fillText('Ready to send', -pw / 2 + 8 * dpr * s, -ph / 2 + 82 * dpr * s);
     ctx.restore();
   }
 
   function drawSchedule(ctx, x, y, s, dpr) {
-    const cw = 108 * dpr * s;
-    const ch = 96 * dpr * s;
+    const cw = 118 * dpr * s;
+    const ch = 92 * dpr * s;
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(0.04);
@@ -172,8 +163,8 @@ export function initMobileStage(canvas) {
     ctx.fillStyle = '#0b5fff';
     ctx.fillRect(-cw / 2, -ch / 2, cw, 22 * dpr * s);
     ctx.fillStyle = '#fff';
-    ctx.font = `800 ${11 * dpr * s}px Syne, system-ui, sans-serif`;
-    ctx.fillText("Today's schedule", -cw / 2 + 8 * dpr * s, -ch / 2 + 15 * dpr * s);
+    ctx.font = `800 ${10 * dpr * s}px Syne, system-ui, sans-serif`;
+    ctx.fillText("Today's schedule", -cw / 2 + 6 * dpr * s, -ch / 2 + 15 * dpr * s);
     const rows = [['9:00', 'Estimate'], ['11:30', 'Follow-up'], ['2:00', 'Site visit']];
     rows.forEach(([time, job], i) => {
       const yy = -ch / 2 + 30 * dpr * s + i * 20 * dpr * s;
@@ -246,16 +237,7 @@ export function initMobileStage(canvas) {
     camZ += 0.0035 + st.scrollP * 0.0018;
 
     const dpr = w / (canvas.clientWidth || 1);
-    const onHero = st.name === 'hero';
-    // Labeled objects only in clear lower bands — never under hero CTAs, never through
-    // Approval Floor intro type, never on automate/services (no card ghosts).
-    const showObjects = (onHero && st.t > 0.48) || inDemo;
-    const vpX = w * (0.5 + px * 0.03);
-    // Desk band sits very low under type
-    const vpY = h * (deep ? 0.9 : inDemo ? 0.9 : onHero ? 0.9 : 0.86) + py * 6 * dpr;
-    const focal = 200 * dpr;
-    const near = 40;
-    const far = 780;
+    const cssH = canvas.clientHeight || window.innerHeight;
     const t = now / 1000;
     const pulse = 0.55 + Math.sin(t * 2.8) * 0.25;
     const approved = inDemo && ticket && String(ticket.status || '').toUpperCase() === 'APPROVED';
@@ -263,81 +245,80 @@ export function initMobileStage(canvas) {
     ctx.fillStyle = INK;
     ctx.fillRect(0, 0, w, h);
 
-    // Deep sections (services+): ink only — no desk props or trim through pricing cards
+    // Deep sections (services+): ink only — no desk props through pricing cards
     if (deep) return;
 
-    // Soft stars above the stage
+    // Gap between SCROLL hint and Approval Floor intro — the only place labeled props go.
+    const hint = document.querySelector('.scroll-hint');
+    const intro = document.querySelector('.demo-intro');
+    const live = document.querySelector('#demo .demo, #demo-panel');
+    const hintR = hint?.getBoundingClientRect();
+    const introR = intro?.getBoundingClientRect();
+    const liveR = live?.getBoundingClientRect();
+    const gapTop = hintR ? hintR.bottom + 10 : cssH;
+    const gapBot = introR ? introR.top - 10 : 0;
+    const gapH = gapBot - gapTop;
+    const inGap = gapH > 88 && gapTop > 36 && gapBot < cssH - 12;
+
+    // Soft stars
     ctx.fillStyle = 'rgba(200,214,240,0.55)';
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < 18; i++) {
       const sx = ((i * 97) % 1000) / 1000 * w;
-      const sy = ((i * 53) % 700) / 700 * (vpY * 0.9);
-      ctx.globalAlpha = 0.15 + ((i * 13) % 8) / 22;
+      const sy = ((i * 53) % 700) / 700 * h * 0.7;
+      ctx.globalAlpha = 0.12 + ((i * 13) % 8) / 24;
       ctx.fillRect(sx, sy, dpr, dpr);
     }
     ctx.globalAlpha = 1;
 
-    // Quiet dark desk wash — soft band, not a vanishing-point Tron floor
-    const floor = ctx.createLinearGradient(0, vpY - 10 * dpr, 0, h);
-    floor.addColorStop(0, 'rgba(11,20,36,0)');
-    floor.addColorStop(0.25, 'rgba(18,28,44,0.7)');
-    floor.addColorStop(1, 'rgba(10,16,26,1)');
-    ctx.fillStyle = floor;
-    ctx.fillRect(0, vpY - 8 * dpr, w, h - (vpY - 8 * dpr));
-
-    // Front desk trim only
-    ctx.strokeStyle = 'rgba(11,95,255,0.65)';
-    ctx.lineWidth = 2.2 * dpr;
-    ctx.beginPath();
-    ctx.moveTo(w * 0.08, vpY + 10 * dpr);
-    ctx.lineTo(w * 0.92, vpY + 6 * dpr);
-    ctx.stroke();
-
-    // Dust in the stage
-    ctx.fillStyle = 'rgba(185,200,230,0.65)';
-    dust.forEach((d) => {
-      d.z -= 0.0022;
-      if (d.z < 0) d.z = 1;
-      const z = near + d.z * (far - near);
-      const [dx, dy, s] = project((d.x - 0.5) * 160 * dpr, (d.y - 0.35) * 80 * dpr, z, vpX, vpY, focal);
-      ctx.globalAlpha = 0.22 * (1 - d.z);
+    // Quiet desk wash only inside the gap (or a soft lower band on demo)
+    if (inGap) {
+      const gy0 = gapTop * dpr;
+      const gy1 = gapBot * dpr;
+      const floor = ctx.createLinearGradient(0, gy0, 0, gy1);
+      floor.addColorStop(0, 'rgba(11,20,36,0)');
+      floor.addColorStop(0.2, 'rgba(18,28,44,0.75)');
+      floor.addColorStop(0.8, 'rgba(18,28,44,0.75)');
+      floor.addColorStop(1, 'rgba(11,20,36,0)');
+      ctx.fillStyle = floor;
+      ctx.fillRect(0, gy0, w, gy1 - gy0);
+      ctx.strokeStyle = 'rgba(11,95,255,0.55)';
+      ctx.lineWidth = 2 * dpr;
       ctx.beginPath();
-      ctx.arc(dx, dy, d.s * s * 1.1, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    ctx.globalAlpha = 1;
+      ctx.moveTo(w * 0.06, (gy0 + gy1) / 2 + 28 * dpr);
+      ctx.lineTo(w * 0.94, (gy0 + gy1) / 2 + 22 * dpr);
+      ctx.stroke();
+    }
 
-    // Labeled objects: clear horizontal band, not piled, never through services cards
-    if (showObjects) {
+    // Five labeled objects: clear row in the SCROLL→Approval Floor gap only.
+    // Never under SCROLL, never under intro type, never clipped by the demo card.
+    if (inGap) {
       const bob = Math.sin(t * 1.6);
-      const sway = px * 8 * dpr;
-      // Spaced across the desk — same depth so labels stay complete and uncut
-      const items = [
-        { draw: (x, y, s) => drawPhone(ctx, x, y, s, dpr), wx: -155, bobP: 0 },
-        { draw: (x, y, s) => drawQuote(ctx, x, y, s, dpr), wx: -78, bobP: 1.1 },
-        { draw: (x, y, s) => drawSchedule(ctx, x, y, s, dpr), wx: 0, bobP: 2.0 },
-        { draw: (x, y, s) => drawMessages(ctx, x, y, s, dpr), wx: 78, bobP: 0.5 },
-        { draw: (x, y, s) => drawApprove(ctx, x, y, s, dpr, approved, pulse), wx: 152, bobP: 1.6 }
+      const rowY = ((gapTop + gapBot) / 2) * dpr + bob * 1.5 * dpr;
+      // Fit the row inside the gap height
+      const scale = Math.min(0.88, Math.max(0.58, (gapH - 24) / 150));
+      const slots = [
+        (x, y, s) => drawPhone(ctx, x, y, s, dpr),
+        (x, y, s) => drawQuote(ctx, x, y, s, dpr),
+        (x, y, s) => drawSchedule(ctx, x, y, s, dpr),
+        (x, y, s) => drawMessages(ctx, x, y, s, dpr),
+        (x, y, s) => drawApprove(ctx, x, y, s, dpr, approved, pulse)
       ];
-
-      const z = near + (inDemo ? 85 : 100);
-      // Early demo: bottom strip under the live-demo card. Late hero: under SCROLL, above demo intro.
-      const minY = h * (inDemo && st.t < 0.5 ? 0.86 : inDemo ? 0.78 : onHero ? 0.74 : 0.74);
-      items.forEach((item) => {
-        const by = bob * 2 * dpr * Math.sin(item.bobP + 1);
-        const [bx, byy, s] = project(item.wx * dpr * 0.92 + sway, -2 * dpr + by, z, vpX, vpY, focal);
-        const scale = Math.min(Math.max(s * 0.92, 0.7), 1.05);
-        if (byy > minY) item.draw(bx, byy, scale);
+      const pad = 14 * dpr;
+      const usable = w - pad * 2;
+      slots.forEach((draw, i) => {
+        const x = pad + usable * ((i + 0.5) / slots.length);
+        draw(x, rowY, scale);
       });
     }
 
-    // Ticket only on demo station — low in the stage, not through the demo intro copy
-    if (ticket && inDemo) {
+    // Ticket only on demo — below the live card, never through intro type / never as edge slivers
+    if (ticket && inDemo && liveR && liveR.bottom > 0 && liveR.top < cssH) {
       const travel = 0.12 + st.ticketTravel * 0.72;
-      const z = near + 55 + travel * 180;
-      const [kx, ky, s] = project(0, 10 * dpr, z, vpX, vpY, focal);
-      if (ky > h * 0.84) {
+      const ky = Math.min(h * 0.92, (liveR.bottom + 28) * dpr);
+      const introBottom = introR ? introR.bottom * dpr : 0;
+      if (ky > introBottom + 20 * dpr && ky < h - 8 * dpr) {
         ctx.globalAlpha = Math.min(1, 0.35 + st.ticketTravel);
-        drawTicket(ctx, kx, ky, s, ticket, dpr);
+        drawTicket(ctx, w * 0.5, ky, 0.95 + travel * 0.15, ticket, dpr);
         ctx.globalAlpha = 1;
       }
     }

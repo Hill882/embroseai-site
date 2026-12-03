@@ -10,14 +10,14 @@ const DESK = 0x1a2438;
 // Presence like the old Approval Floor: scene stays visible around type.
 // Approve steers into empty pockets. Dim is mild — quieter, never vanished.
 const STATIONS = {
-  // lookAt is screen-center. Aim above the desk cluster so the five objects sit in the
-  // lower-right pocket (right of CTAs, below the H1) — same desk clarity as the bare scene.
-  hero:     { cam: [0.8, 5.9, 9.4], look: [5.0, 3.4, 0.0], approve: [8.85, 0, 1.7], dim: 0 },
+  // lookAt is screen-center. Aim above/left of the desk so the set sits in the lower-right
+  // pocket under the H1 — resting frame keeps the whole phone (base included) in-viewport.
+  hero:     { cam: [1.7, 5.0, 11.8], look: [5.9, 2.2, 0.35], approve: [9.9, 0, 1.0], dim: 0 },
   demo:     { cam: [-4.0, 2.7, 5.4], look: [-2.4, 0.7, -0.6], approve: [-2.6, 0, -1.0], dim: 0.05 },
   automate: { cam: [0.4, 7.2, 15.5], look: [0.6, 0.1, -5.5], approve: [1.0, 0, -4.5], dim: 0.34 },
   services: { cam: [0.5, 7.6, 16.2], look: [0.5, 0.15, -6.0], approve: [0.8, 0, -5.0], dim: 0.42 },
   crew:     { cam: [0.5, 7.8, 16.5], look: [0.5, 0.15, -6.2], approve: [0.8, 0, -5.2], dim: 0.44 },
-  local:    { cam: [0.8, 5.6, 9.4], look: [4.9, 3.0, -0.1], approve: [8.7, 0, 1.6], dim: 0.22 },
+  local:    { cam: [1.3, 5.1, 10.8], look: [5.6, 2.35, 0.25], approve: [9.5, 0, 1.1], dim: 0.22 },
   how:      { cam: [0.4, 7.4, 15.8], look: [0.5, 0.1, -5.6], approve: [0.9, 0, -4.6], dim: 0.38 },
   about:    { cam: [0.4, 7.5, 16.0], look: [0.5, 0.1, -5.8], approve: [0.8, 0, -4.8], dim: 0.4 },
   faq:      { cam: [0.5, 8.0, 16.8], look: [0.4, 0.1, -6.4], approve: [0.7, 0, -5.4], dim: 0.48 },
@@ -107,15 +107,15 @@ function makeQuoteFace() {
     ctx.fillStyle = '#edf1f8';
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#d7dee9';
-    ctx.fillRect(0, 0, W, 24);
+    ctx.fillRect(0, 0, W, 28);
     ctx.fillStyle = '#ffb347';
-    roundRect(ctx, 24, 24, W - 48, 88, 18); ctx.fill();
+    roundRect(ctx, 22, 36, W - 44, 72, 16); ctx.fill();
     ctx.fillStyle = '#0b1424';
-    ctx.font = '800 56px Syne, system-ui, sans-serif';
-    ctx.fillText('Waiting', 56, 84);
+    ctx.font = '800 48px Syne, system-ui, sans-serif';
+    ctx.fillText('Waiting quote', 40, 86);
     ctx.fillStyle = '#0b1424';
-    ctx.font = '800 52px Syne, system-ui, sans-serif';
-    ctx.fillText('Quote', 36, 170);
+    ctx.font = '700 40px Syne, system-ui, sans-serif';
+    ctx.fillText('Quote', 36, 160);
     ctx.strokeStyle = '#0b5fff';
     ctx.lineWidth = 5;
     ctx.beginPath(); ctx.moveTo(36, 172); ctx.lineTo(220, 172); ctx.stroke();
@@ -226,7 +226,7 @@ export function createFloor(canvas) {
   scene.background = new THREE.Color(INK);
   scene.fog = new THREE.Fog(INK, 14, 28);
 
-  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 60);
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
   camera.position.fromArray(STATIONS.hero.cam);
   camera.lookAt(v3(STATIONS.hero.look));
 
@@ -250,7 +250,7 @@ export function createFloor(canvas) {
 
   // Desk sits right of lookAt so the standing set fills the lower-right pocket
   const deskGroup = new THREE.Group();
-  deskGroup.position.set(6.55, 0.05, 0.7);
+  deskGroup.position.set(6.9, 0.05, 0.3);
   scene.add(deskGroup);
 
   const deskTop = new THREE.Mesh(
@@ -323,14 +323,17 @@ export function createFloor(canvas) {
     new THREE.PlaneGeometry(0.95, 1.3),
     new THREE.MeshBasicMaterial({ map: makePhoneFace() })
   );
-  phoneScreen.rotation.x = -Math.PI / 2.55;
-  phoneScreen.position.set(0, 0.28, 0.35);
+  // Tip the screen toward the camera so "Missed call" / "Shop phone" read clearly
+  phoneScreen.rotation.x = -Math.PI / 3.1;
+  phoneScreen.position.set(0, 0.34, 0.28);
   phone.add(phoneScreen);
-  phone.position.set(-2.5, 0.35, 1.15);
-  phone.rotation.y = 0.28;
+  // Phone left-front but pulled back so its base stays inside the resting viewport
+  phone.position.set(-2.55, 0.38, 0.15);
+  phone.rotation.y = 0.18;
+  phone.scale.set(1.12, 1.12, 1.12);
   deskGroup.add(phone);
 
-  // --- Waiting quote (propped clipboard — readable face) ---
+  // --- Waiting quote (tipped toward camera — "Waiting quote" label must read) ---
   const quoteGroup = new THREE.Group();
   const clipboard = new THREE.Mesh(
     new THREE.BoxGeometry(1.55, 0.06, 2.0),
@@ -343,86 +346,85 @@ export function createFloor(canvas) {
   );
   clip.position.set(0, 0.08, -0.85);
   quoteGroup.add(clip);
-  const paperUnder = new THREE.Mesh(
-    new THREE.BoxGeometry(1.4, 0.02, 1.85),
-    new THREE.MeshStandardMaterial({ color: 0xd5dde9, roughness: 0.9 })
-  );
-  paperUnder.position.set(0.04, 0.05, 0.05);
-  paperUnder.rotation.z = 0.03;
-  quoteGroup.add(paperUnder);
   const quoteSheet = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.55, 2.0),
+    new THREE.PlaneGeometry(1.5, 1.9),
     new THREE.MeshBasicMaterial({ map: makeQuoteFace() })
   );
-  quoteSheet.rotation.x = -Math.PI / 2.6;
-  quoteSheet.rotation.z = -0.04;
-  quoteSheet.position.set(0, 0.1, 0.05);
+  // Face sits on the clipboard; group tip makes the label readable
+  quoteSheet.rotation.x = -Math.PI / 2;
+  quoteSheet.position.set(0, 0.06, 0.02);
   quoteGroup.add(quoteSheet);
-  quoteGroup.position.set(-0.35, 0.32, 0.95);
+  const pen = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.035, 0.85, 4, 8),
+    new THREE.MeshStandardMaterial({ color: 0x1a2438, metalness: 0.4, roughness: 0.35 })
+  );
+  pen.rotation.z = 1.15;
+  pen.position.set(0.35, 0.12, 0.15);
+  quoteGroup.add(pen);
+  quoteGroup.position.set(-0.7, 0.48, 0.2);
   quoteGroup.rotation.x = -0.72;
-  quoteGroup.rotation.y = 0.08;
-  quoteGroup.scale.set(1.1, 1.1, 1.1);
+  quoteGroup.rotation.y = 0.22;
+  quoteGroup.scale.set(1.12, 1.12, 1.12);
   deskGroup.add(quoteGroup);
 
-  // --- Desk calendar (nearly flat on the desk — short silhouette for the pocket) ---
+  // --- Desk calendar (center — leave clear space right for Messages + Approve) ---
   const calGroup = new THREE.Group();
   const calBase = new THREE.Mesh(
-    new THREE.BoxGeometry(1.9, 0.08, 0.55),
+    new THREE.BoxGeometry(1.7, 0.08, 0.5),
     new THREE.MeshStandardMaterial({ color: 0x121a28, roughness: 0.55 })
   );
-  calBase.position.set(0, 0, 0.15);
+  calBase.position.set(0, 0, 0.12);
   calGroup.add(calBase);
   const calFace = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.85, 1.85),
+    new THREE.PlaneGeometry(1.65, 1.65),
     new THREE.MeshBasicMaterial({ map: makeScheduleFace() })
   );
-  calFace.position.set(0, 0.35, 0.28);
-  calFace.rotation.x = -0.95;
+  calFace.position.set(0, 0.42, 0.2);
+  calFace.rotation.x = -0.88;
   calGroup.add(calFace);
   const ringMat = new THREE.MeshStandardMaterial({ color: 0x8a93a5, metalness: 0.7, roughness: 0.3 });
   for (let i = 0; i < 5; i++) {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 12), ringMat);
     ring.rotation.y = Math.PI / 2;
-    ring.position.set(-0.7 + i * 0.35, 0.28, -0.45);
+    ring.position.set(-0.6 + i * 0.3, 0.32, -0.4);
     calGroup.add(ring);
   }
-  calGroup.position.set(0.95, 0.14, 1.05);
+  calGroup.position.set(1.05, 0.14, 0.15);
   deskGroup.add(calGroup);
 
-  // --- Messages tablet (flat on desk) ---
+  // --- Messages tablet (right of calendar, tipped so "Messages" is clear) ---
   const msgGroup = new THREE.Group();
   const msgFrame = new THREE.Mesh(
-    new THREE.BoxGeometry(2.15, 1.55, 0.1),
-    new THREE.MeshStandardMaterial({ color: 0x151f32, metalness: 0.35, roughness: 0.42, emissive: WARM, emissiveIntensity: 0.12 })
+    new THREE.BoxGeometry(2.0, 1.45, 0.1),
+    new THREE.MeshStandardMaterial({ color: 0x151f32, metalness: 0.35, roughness: 0.42, emissive: WARM, emissiveIntensity: 0.14 })
   );
   msgGroup.add(msgFrame);
   const msgFace = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.95, 1.35),
+    new THREE.PlaneGeometry(1.82, 1.25),
     new THREE.MeshBasicMaterial({ map: makeMessagesFace() })
   );
   msgFace.position.z = 0.06;
   msgGroup.add(msgFace);
-  // Tip toward camera enough that "Messages" reads, still short of the H1 band
-  msgGroup.position.set(3.25, 0.42, 0.95);
-  msgGroup.rotation.x = -0.85;
-  msgGroup.rotation.y = -0.12;
+  msgGroup.position.set(3.45, 0.55, 0.05);
+  msgGroup.rotation.x = -0.7;
+  msgGroup.rotation.y = -0.22;
   deskGroup.add(msgGroup);
 
-  // --- Approve pad (steered; hero station parks it on the desk in the pocket) ---
+  // --- Approve pad (far right — clear of the calendar so "Approve" is uncut) ---
   const approvePad = new THREE.Group();
   const padFrameMat = new THREE.MeshStandardMaterial({
     color: 0x121a2a, metalness: 0.35, roughness: 0.38, emissive: WARM, emissiveIntensity: 0.45
   });
-  approvePad.add(new THREE.Mesh(new THREE.BoxGeometry(2.35, 1.45, 0.12), padFrameMat));
+  approvePad.add(new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.35, 0.12), padFrameMat));
   let approveTex = makeApproveFace(false);
   const padScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.15, 1.25),
+    new THREE.PlaneGeometry(2.0, 1.15),
     new THREE.MeshBasicMaterial({ map: approveTex })
   );
   padScreen.position.z = 0.07;
   approvePad.add(padScreen);
   approvePad.scale.set(1.0, 1.0, 1.0);
-  approvePad.position.set(8.2, 0.42, 1.55);
+  approvePad.position.set(9.35, 0.55, 1.35);
   scene.add(approvePad);
 
   // Titles live on the object faces (phone / quote / calendar / messages / approve) — no floating plaques through the H1
@@ -494,16 +496,16 @@ export function createFloor(canvas) {
     pos.needsUpdate = true;
 
     phone.position.y = 0.35 + Math.sin(t * 1.8) * 0.012;
-    quoteGroup.rotation.z = -0.05 + Math.sin(t * 0.7) * 0.01;
-    calFace.rotation.x = -0.95 + Math.sin(t * 0.85 + 1) * 0.015;
-    msgGroup.position.y = 0.42 + Math.sin(t * 1.25 + 0.4) * 0.012;
+    quoteGroup.rotation.z = Math.sin(t * 0.7) * 0.01;
+    calFace.rotation.x = -0.88 + Math.sin(t * 0.85 + 1) * 0.015;
+    msgGroup.position.y = 0.55 + Math.sin(t * 1.25 + 0.4) * 0.012;
 
     camCur.lerp(camT, 0.06);
     lookCur.lerp(lookT, 0.06);
     approveCur.lerp(approveT, 0.08);
     // Keep approve low on desk for hero/local; upright only on the demo station
-    approvePad.position.set(approveCur.x, onDemo ? 1.05 : 0.55, approveCur.z);
-    approveLight.position.set(approveCur.x, onDemo ? 1.7 : 1.3, approveCur.z);
+    approvePad.position.set(approveCur.x, onDemo ? 1.05 : 0.58, approveCur.z);
+    approveLight.position.set(approveCur.x, onDemo ? 1.7 : 1.35, approveCur.z);
 
     dimCur += (dimTgt - dimCur) * 0.06;
     // Mild fade like the old floor — scene stays present through dense sections
@@ -514,8 +516,8 @@ export function createFloor(canvas) {
     if (onDemo) {
       approvePad.quaternion.copy(camera.quaternion);
     } else {
-      // Reclined on the desk so the pad stays in the lower-right pocket under the H1
-      approvePad.rotation.set(-0.72, -0.28, 0.05);
+      // Reclined, facing out — clear of the calendar so "Approve" reads fully
+      approvePad.rotation.set(-0.62, -0.35, 0.04);
     }
     if (ticket.scale.x > 0) ticket.quaternion.copy(camera.quaternion);
 
