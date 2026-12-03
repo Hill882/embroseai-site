@@ -1,5 +1,5 @@
 /* Lightweight 2D office desk for mobile. No Three.js, no GSAP, no Lenis.
-   Draws only in the lower stage so type/CTAs stay clear. */
+   Lower-stage presence like the old Approval Floor — objects under type, not on it. */
 
 const INK = '#070c16';
 
@@ -16,11 +16,11 @@ export function initMobileStage(canvas) {
   let camZ = 0;
   let idleTimer = null;
   let stationName = 'hero';
-  const dust = Array.from({ length: 18 }, () => ({
+  const dust = Array.from({ length: 28 }, () => ({
     x: Math.random(),
     y: Math.random(),
     z: Math.random(),
-    s: 0.6 + Math.random() * 1.1
+    s: 0.6 + Math.random() * 1.2
   }));
 
   function resize() {
@@ -65,6 +65,12 @@ export function initMobileStage(canvas) {
     return { name, t, ticketTravel, scrollP };
   }
 
+  function project(x, y, z, vpX, vpY, focal) {
+    const zz = z + 0.001;
+    const s = focal / zz;
+    return [vpX + x * s, vpY + y * s, s];
+  }
+
   function roundRect(ctx, x, y, rw, rh, r) {
     const rad = Math.min(r, rw / 2, rh / 2);
     ctx.beginPath();
@@ -76,12 +82,12 @@ export function initMobileStage(canvas) {
     ctx.closePath();
   }
 
-  function drawTicket(ctx, x, y, dpr, data) {
-    const tw = 168 * dpr;
-    const th = 88 * dpr;
+  function drawTicket(ctx, x, y, s, data, dpr) {
+    const tw = 168 * dpr * Math.min(s, 1.15);
+    const th = 88 * dpr * Math.min(s, 1.15);
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(-0.06);
+    ctx.rotate(-0.08);
     roundRect(ctx, -tw / 2, -th / 2, tw, th, 8 * dpr);
     ctx.fillStyle = '#f4f7fc';
     ctx.fill();
@@ -99,133 +105,129 @@ export function initMobileStage(canvas) {
     ctx.restore();
   }
 
-  function drawPhone(ctx, x, y, dpr, bob) {
-    const bw = 58 * dpr;
-    const bh = 42 * dpr;
+  function drawPhone(ctx, x, y, s, dpr) {
+    const bw = 62 * dpr * s;
+    const bh = 48 * dpr * s;
     ctx.save();
-    ctx.translate(x, y + bob);
-    // base
-    roundRect(ctx, -bw / 2, -bh / 2 + 8 * dpr, bw, bh, 6 * dpr);
+    ctx.translate(x, y);
+    roundRect(ctx, -bw / 2, -bh / 2 + 10 * dpr * s, bw, bh, 7 * dpr * s);
     ctx.fillStyle = '#151f32';
     ctx.fill();
-    // handset
-    roundRect(ctx, -bw * 0.32, -bh / 2 - 4 * dpr, bw * 0.64, 14 * dpr, 7 * dpr);
+    roundRect(ctx, -bw * 0.34, -bh / 2 - 2 * dpr * s, bw * 0.68, 16 * dpr * s, 8 * dpr * s);
     ctx.fillStyle = '#1c273c';
     ctx.fill();
-    // screen
     ctx.fillStyle = '#0a1220';
-    roundRect(ctx, -bw / 2 + 6 * dpr, -bh / 2 + 14 * dpr, bw - 12 * dpr, 22 * dpr, 3 * dpr);
+    roundRect(ctx, -bw / 2 + 7 * dpr * s, -bh / 2 + 16 * dpr * s, bw - 14 * dpr * s, 24 * dpr * s, 4 * dpr * s);
     ctx.fill();
     ctx.fillStyle = '#ffb347';
-    ctx.font = `800 ${10 * dpr}px Syne, system-ui, sans-serif`;
+    ctx.font = `800 ${11 * dpr * s}px Syne, system-ui, sans-serif`;
     ctx.textAlign = 'center';
-    ctx.fillText('Missed call', 0, -bh / 2 + 30 * dpr);
+    ctx.fillText('Missed call', 0, -bh / 2 + 34 * dpr * s);
     ctx.textAlign = 'start';
     ctx.restore();
   }
 
-  function drawQuote(ctx, x, y, dpr, bob) {
-    const pw = 72 * dpr;
-    const ph = 92 * dpr;
+  function drawQuote(ctx, x, y, s, dpr) {
+    const pw = 78 * dpr * s;
+    const ph = 100 * dpr * s;
     ctx.save();
-    ctx.translate(x, y + bob);
+    ctx.translate(x, y);
     ctx.rotate(-0.08);
     ctx.fillStyle = '#edf1f8';
     ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
     ctx.fillStyle = '#0b1424';
-    ctx.font = `800 ${13 * dpr}px Syne, system-ui, sans-serif`;
-    ctx.fillText('Quote', -pw / 2 + 8 * dpr, -ph / 2 + 20 * dpr);
+    ctx.font = `800 ${14 * dpr * s}px Syne, system-ui, sans-serif`;
+    ctx.fillText('Quote', -pw / 2 + 8 * dpr * s, -ph / 2 + 22 * dpr * s);
     ctx.strokeStyle = '#0b5fff';
-    ctx.lineWidth = 2 * dpr;
+    ctx.lineWidth = 2 * dpr * s;
     ctx.beginPath();
-    ctx.moveTo(-pw / 2 + 8 * dpr, -ph / 2 + 26 * dpr);
-    ctx.lineTo(6 * dpr, -ph / 2 + 26 * dpr);
+    ctx.moveTo(-pw / 2 + 8 * dpr * s, -ph / 2 + 28 * dpr * s);
+    ctx.lineTo(8 * dpr * s, -ph / 2 + 28 * dpr * s);
     ctx.stroke();
     ctx.fillStyle = '#5a6a82';
-    ctx.font = `500 ${9 * dpr}px "IBM Plex Sans", system-ui, sans-serif`;
-    ctx.fillText('Service visit', -pw / 2 + 8 * dpr, -ph / 2 + 44 * dpr);
-    ctx.fillText('Labor + parts', -pw / 2 + 8 * dpr, -ph / 2 + 58 * dpr);
-    // Waiting stamp
+    ctx.font = `500 ${10 * dpr * s}px "IBM Plex Sans", system-ui, sans-serif`;
+    ctx.fillText('Service visit', -pw / 2 + 8 * dpr * s, -ph / 2 + 48 * dpr * s);
+    ctx.fillText('Labor + parts', -pw / 2 + 8 * dpr * s, -ph / 2 + 62 * dpr * s);
     ctx.fillStyle = 'rgba(255,179,71,0.22)';
-    roundRect(ctx, -pw / 2 + 8 * dpr, ph / 2 - 28 * dpr, 52 * dpr, 18 * dpr, 4 * dpr);
+    roundRect(ctx, -pw / 2 + 8 * dpr * s, ph / 2 - 30 * dpr * s, 56 * dpr * s, 18 * dpr * s, 4 * dpr * s);
     ctx.fill();
     ctx.strokeStyle = '#ffb347';
-    ctx.lineWidth = 1.5 * dpr;
+    ctx.lineWidth = 1.5 * dpr * s;
     ctx.stroke();
     ctx.fillStyle = '#ffb347';
-    ctx.font = `800 ${10 * dpr}px Syne, system-ui, sans-serif`;
-    ctx.fillText('Waiting', -pw / 2 + 12 * dpr, ph / 2 - 15 * dpr);
+    ctx.font = `800 ${11 * dpr * s}px Syne, system-ui, sans-serif`;
+    ctx.fillText('Waiting', -pw / 2 + 12 * dpr * s, ph / 2 - 16 * dpr * s);
     ctx.restore();
   }
 
-  function drawSchedule(ctx, x, y, dpr, bob) {
-    const cw = 96 * dpr;
-    const ch = 88 * dpr;
+  function drawSchedule(ctx, x, y, s, dpr) {
+    const cw = 108 * dpr * s;
+    const ch = 96 * dpr * s;
     ctx.save();
-    ctx.translate(x, y + bob);
+    ctx.translate(x, y);
     ctx.rotate(0.04);
-    roundRect(ctx, -cw / 2, -ch / 2, cw, ch, 7 * dpr);
+    roundRect(ctx, -cw / 2, -ch / 2, cw, ch, 8 * dpr * s);
     ctx.fillStyle = '#101b30';
     ctx.fill();
     ctx.fillStyle = '#0b5fff';
-    ctx.fillRect(-cw / 2, -ch / 2, cw, 20 * dpr);
+    ctx.fillRect(-cw / 2, -ch / 2, cw, 22 * dpr * s);
     ctx.fillStyle = '#fff';
-    ctx.font = `800 ${10 * dpr}px Syne, system-ui, sans-serif`;
-    ctx.fillText("Today's schedule", -cw / 2 + 7 * dpr, -ch / 2 + 14 * dpr);
+    ctx.font = `800 ${11 * dpr * s}px Syne, system-ui, sans-serif`;
+    ctx.fillText("Today's schedule", -cw / 2 + 8 * dpr * s, -ch / 2 + 15 * dpr * s);
     const rows = [['9:00', 'Estimate'], ['11:30', 'Follow-up'], ['2:00', 'Site visit']];
     rows.forEach(([time, job], i) => {
-      const yy = -ch / 2 + 28 * dpr + i * 18 * dpr;
+      const yy = -ch / 2 + 30 * dpr * s + i * 20 * dpr * s;
       ctx.fillStyle = i === 1 ? 'rgba(255,179,71,0.24)' : 'rgba(11,95,255,0.14)';
-      roundRect(ctx, -cw / 2 + 5 * dpr, yy, cw - 10 * dpr, 14 * dpr, 3 * dpr);
+      roundRect(ctx, -cw / 2 + 6 * dpr * s, yy, cw - 12 * dpr * s, 16 * dpr * s, 3 * dpr * s);
       ctx.fill();
       ctx.fillStyle = '#e8eefb';
-      ctx.font = `600 ${8 * dpr}px "IBM Plex Sans", system-ui, sans-serif`;
-      ctx.fillText(`${time}  ${job}`, -cw / 2 + 9 * dpr, yy + 10 * dpr);
+      ctx.font = `600 ${9 * dpr * s}px "IBM Plex Sans", system-ui, sans-serif`;
+      ctx.fillText(`${time}  ${job}`, -cw / 2 + 10 * dpr * s, yy + 11 * dpr * s);
     });
     ctx.restore();
   }
 
-  function drawMessages(ctx, x, y, dpr, bob) {
-    const mw = 108 * dpr;
-    const mh = 70 * dpr;
+  function drawMessages(ctx, x, y, s, dpr) {
+    const mw = 118 * dpr * s;
+    const mh = 78 * dpr * s;
     ctx.save();
-    ctx.translate(x, y + bob);
-    roundRect(ctx, -mw / 2, -mh / 2, mw, mh, 7 * dpr);
+    ctx.translate(x, y);
+    roundRect(ctx, -mw / 2, -mh / 2, mw, mh, 8 * dpr * s);
     ctx.fillStyle = '#101b30';
     ctx.fill();
     ctx.fillStyle = '#e8eefb';
-    ctx.font = `800 ${12 * dpr}px Syne, system-ui, sans-serif`;
-    ctx.fillText('Messages', -mw / 2 + 10 * dpr, -mh / 2 + 18 * dpr);
+    ctx.font = `800 ${13 * dpr * s}px Syne, system-ui, sans-serif`;
+    ctx.fillText('Messages', -mw / 2 + 10 * dpr * s, -mh / 2 + 20 * dpr * s);
     ctx.fillStyle = '#ffb347';
-    ctx.font = `600 ${9 * dpr}px "IBM Plex Sans", system-ui, sans-serif`;
-    ctx.fillText('Waiting', -mw / 2 + 10 * dpr, -mh / 2 + 32 * dpr);
+    ctx.font = `600 ${10 * dpr * s}px "IBM Plex Sans", system-ui, sans-serif`;
+    ctx.fillText('Waiting', -mw / 2 + 10 * dpr * s, -mh / 2 + 36 * dpr * s);
     ctx.fillStyle = '#9aa8c0';
-    ctx.font = `500 ${9 * dpr}px "IBM Plex Sans", system-ui, sans-serif`;
-    ctx.fillText('Can you send the quote?', -mw / 2 + 10 * dpr, -mh / 2 + 50 * dpr);
-    ctx.fillText('Missed · call back', -mw / 2 + 10 * dpr, -mh / 2 + 62 * dpr);
+    ctx.font = `500 ${10 * dpr * s}px "IBM Plex Sans", system-ui, sans-serif`;
+    ctx.fillText('Can you send the quote?', -mw / 2 + 10 * dpr * s, -mh / 2 + 54 * dpr * s);
+    ctx.fillText('Missed · call back', -mw / 2 + 10 * dpr * s, -mh / 2 + 68 * dpr * s);
     ctx.restore();
   }
 
-  function drawApprove(ctx, x, y, dpr, approved, pulse, bob) {
-    const aw = 118 * dpr;
-    const ah = 58 * dpr;
+  function drawApprove(ctx, x, y, s, dpr, approved, pulse) {
+    const aw = 128 * dpr * s;
+    const ah = 64 * dpr * s;
     const edge = approved ? '#19a35b' : '#ffb347';
     ctx.save();
-    ctx.translate(x, y + bob);
-    roundRect(ctx, -aw / 2, -ah / 2, aw, ah, 9 * dpr);
+    ctx.translate(x, y);
+    roundRect(ctx, -aw / 2, -ah / 2, aw, ah, 10 * dpr * s);
     ctx.fillStyle = '#101b30';
     ctx.fill();
     ctx.strokeStyle = edge;
-    ctx.globalAlpha = 0.8 + pulse * 0.2;
-    ctx.lineWidth = 2.5 * dpr;
+    ctx.globalAlpha = 0.75 + pulse * 0.25;
+    ctx.lineWidth = 2.8 * dpr * s;
     ctx.stroke();
     ctx.globalAlpha = 1;
     ctx.fillStyle = '#e8eefb';
-    ctx.font = `800 ${15 * dpr}px Syne, system-ui, sans-serif`;
-    ctx.fillText(approved ? 'Approved' : 'Approve', -aw / 2 + 12 * dpr, -4 * dpr);
+    ctx.font = `800 ${16 * dpr * s}px Syne, system-ui, sans-serif`;
+    ctx.fillText(approved ? 'Approved' : 'Approve', -aw / 2 + 12 * dpr * s, -2 * dpr * s);
     ctx.fillStyle = '#9aa8c0';
-    ctx.font = `500 ${9 * dpr}px "IBM Plex Sans", system-ui, sans-serif`;
-    ctx.fillText(approved ? 'Person signed off' : 'Person decides', -aw / 2 + 12 * dpr, 16 * dpr);
+    ctx.font = `500 ${10 * dpr * s}px "IBM Plex Sans", system-ui, sans-serif`;
+    ctx.fillText(approved ? 'Person signed off' : 'Person decides', -aw / 2 + 12 * dpr * s, 18 * dpr * s);
     ctx.restore();
   }
 
@@ -241,9 +243,15 @@ export function initMobileStage(canvas) {
     const st = pageState();
     const inDemo = st.name === 'demo';
     const deep = ['services', 'crew', 'local', 'how', 'about', 'faq', 'contact'].includes(st.name);
-    camZ += 0.0025 + st.scrollP * 0.0012;
+    camZ += 0.0035 + st.scrollP * 0.0018;
 
     const dpr = w / (canvas.clientWidth || 1);
+    const vpX = w * (0.5 + px * 0.04);
+    // Vanishing point in the lower half — same presence model as the old 2D floor
+    const vpY = h * (deep ? 0.84 : inDemo ? 0.74 : 0.78) + py * 8 * dpr;
+    const focal = 190 * dpr;
+    const near = 40;
+    const far = 780;
     const t = now / 1000;
     const pulse = 0.55 + Math.sin(t * 2.8) * 0.25;
     const approved = inDemo && ticket && String(ticket.status || '').toUpperCase() === 'APPROVED';
@@ -251,98 +259,107 @@ export function initMobileStage(canvas) {
     ctx.fillStyle = INK;
     ctx.fillRect(0, 0, w, h);
 
-    // Soft upper wash only — no objects above the stage line
-    const stageTop = h * (deep ? 0.9 : inDemo ? 0.72 : 0.9);
-    const wash = ctx.createLinearGradient(0, stageTop - 80 * dpr, 0, stageTop);
-    wash.addColorStop(0, 'rgba(7,12,22,0)');
-    wash.addColorStop(1, 'rgba(16,30,56,0.35)');
-    ctx.fillStyle = wash;
-    ctx.fillRect(0, stageTop - 80 * dpr, w, 80 * dpr);
+    // Soft stars above the stage
+    ctx.fillStyle = 'rgba(200,214,240,0.55)';
+    for (let i = 0; i < 28; i++) {
+      const sx = ((i * 97) % 1000) / 1000 * w;
+      const sy = ((i * 53) % 700) / 700 * (vpY * 0.88);
+      ctx.globalAlpha = 0.2 + ((i * 13) % 8) / 18;
+      ctx.fillRect(sx, sy, dpr, dpr);
+    }
+    ctx.globalAlpha = 1;
 
-    // Desk band — lower stage only
-    const deskGrad = ctx.createLinearGradient(0, stageTop, 0, h);
-    deskGrad.addColorStop(0, '#1a2438');
-    deskGrad.addColorStop(1, '#0d1524');
-    ctx.fillStyle = deskGrad;
-    ctx.fillRect(0, stageTop, w, h - stageTop);
-
-    // Soft desk trim
-    ctx.strokeStyle = 'rgba(11,95,255,0.45)';
-    ctx.lineWidth = 2 * dpr;
+    // Floor wash into vanishing point
+    const floor = ctx.createLinearGradient(0, vpY, 0, h);
+    floor.addColorStop(0, 'rgba(11,20,36,0)');
+    floor.addColorStop(0.12, 'rgba(26,36,56,0.55)');
+    floor.addColorStop(1, 'rgba(13,20,34,1)');
+    ctx.fillStyle = floor;
     ctx.beginPath();
-    ctx.moveTo(w * 0.06, stageTop + 10 * dpr);
-    ctx.lineTo(w * 0.94, stageTop + 6 * dpr);
-    ctx.stroke();
+    ctx.moveTo(0, h);
+    ctx.lineTo(w, h);
+    ctx.lineTo(vpX + 48, vpY);
+    ctx.lineTo(vpX - 48, vpY);
+    ctx.closePath();
+    ctx.fill();
 
-    // Scroll-moving plank lines (subtle depth)
-    const drift = (camZ * 36) % 28;
-    ctx.strokeStyle = 'rgba(36,48,68,0.55)';
+    // Perspective planks (desk depth, not sci-fi rails)
     ctx.lineWidth = Math.max(1, dpr);
-    for (let i = 0; i < 5; i++) {
-      const yy = stageTop + 28 * dpr + ((i * 24 + drift) % 90) * dpr;
-      if (yy > h - 8 * dpr) continue;
-      ctx.globalAlpha = 0.3;
+    const zOff = (camZ * 70) % 46;
+    ctx.strokeStyle = 'rgba(36,52,78,0.7)';
+    for (let i = 0; i < 14; i++) {
+      const z = near + i * 46 + (46 - zOff);
+      if (z > far) continue;
+      const [, y] = project(0, 70 * dpr, z, vpX, vpY, focal);
+      const half = 220 * dpr * (focal / z);
+      ctx.globalAlpha = Math.max(0.08, 1 - i / 14) * 0.7;
       ctx.beginPath();
-      ctx.moveTo(w * 0.05, yy);
-      ctx.lineTo(w * 0.95, yy);
+      ctx.moveTo(vpX - half, y);
+      ctx.lineTo(vpX + half, y);
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
 
-    // Dust confined to stage
-    ctx.fillStyle = 'rgba(185,200,230,0.55)';
+    // Front desk trim
+    ctx.strokeStyle = 'rgba(11,95,255,0.7)';
+    ctx.lineWidth = 2.5 * dpr;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.06, vpY + 14 * dpr);
+    ctx.lineTo(w * 0.94, vpY + 8 * dpr);
+    ctx.stroke();
+
+    // Dust in the stage
+    ctx.fillStyle = 'rgba(185,200,230,0.65)';
     dust.forEach((d) => {
-      d.z -= 0.0018;
+      d.z -= 0.0022;
       if (d.z < 0) d.z = 1;
-      const dx = w * (0.12 + d.x * 0.76) + px * 10 * dpr;
-      const dy = stageTop + 16 * dpr + d.y * (h - stageTop - 24 * dpr);
-      ctx.globalAlpha = 0.22 * (1 - d.z);
+      const z = near + d.z * (far - near);
+      const [dx, dy, s] = project((d.x - 0.5) * 160 * dpr, (d.y - 0.35) * 80 * dpr, z, vpX, vpY, focal);
+      ctx.globalAlpha = 0.28 * (1 - d.z);
       ctx.beginPath();
-      ctx.arc(dx, dy, d.s * dpr, 0, Math.PI * 2);
+      ctx.arc(dx, dy, d.s * s * 1.2, 0, Math.PI * 2);
       ctx.fill();
     });
     ctx.globalAlpha = 1;
 
-    // In deep sections, keep the stage quieter — fewer/smaller props
-    const sway = px * 12 * dpr + (st.scrollP - 0.5) * 28 * dpr;
-    const bob1 = Math.sin(t * 1.8) * 2 * dpr;
-    const bob2 = Math.sin(t * 1.2 + 1) * 1.8 * dpr;
-    const bob3 = Math.sin(t * 1.5 + 2) * 2 * dpr;
-    const row = stageTop + (deep ? 48 : 42) * dpr;
-    const scale = deep ? 0.82 : 1;
-
+    // Office objects projected into the lower stage — always present, quieter when deep
+    const bob = Math.sin(t * 1.6);
+    const sway = px * 10 * dpr;
     ctx.save();
-    if (deep) ctx.globalAlpha = 0.4;
+    if (deep) ctx.globalAlpha = 0.72;
 
-    // Hero: quiet desk wash only — no boards under copy/CTAs
-    if (st.name !== 'hero') {
-      drawPhone(ctx, w * 0.18 + sway * 0.3, row + 8 * dpr, dpr * scale, bob1);
-      drawQuote(ctx, w * 0.42 + sway * 0.15, row + 4 * dpr, dpr * scale, bob2);
-      drawSchedule(ctx, w * 0.72 + sway * 0.1, row + 6 * dpr, dpr * scale, bob3);
+    // Demo: keep objects near/low so they sit in the stage band under the card
+    const items = inDemo ? [
+      { draw: (x, y, s) => drawPhone(ctx, x, y, s, dpr), wx: -130, z01: 0.1, bobP: 0 },
+      { draw: (x, y, s) => drawQuote(ctx, x, y, s, dpr), wx: -30, z01: 0.16, bobP: 1.1 },
+      { draw: (x, y, s) => drawSchedule(ctx, x, y, s, dpr), wx: 100, z01: 0.14, bobP: 2.0 },
+      { draw: (x, y, s) => drawMessages(ctx, x, y, s, dpr), wx: -90, z01: 0.24, bobP: 0.5 },
+      { draw: (x, y, s) => drawApprove(ctx, x, y, s, dpr, approved, pulse), wx: 115, z01: 0.28, bobP: 1.6 }
+    ] : [
+      { draw: (x, y, s) => drawPhone(ctx, x, y, s, dpr), wx: -120, z01: 0.18, bobP: 0 },
+      { draw: (x, y, s) => drawQuote(ctx, x, y, s, dpr), wx: -35, z01: 0.28, bobP: 1.1 },
+      { draw: (x, y, s) => drawSchedule(ctx, x, y, s, dpr), wx: 95, z01: 0.38, bobP: 2.0 },
+      { draw: (x, y, s) => drawMessages(ctx, x, y, s, dpr), wx: -85, z01: 0.55, bobP: 0.5 },
+      { draw: (x, y, s) => drawApprove(ctx, x, y, s, dpr, approved, pulse), wx: 110, z01: 0.62, bobP: 1.6 }
+    ];
 
-      if (!deep || inDemo) {
-        const row2 = stageTop + 120 * dpr;
-        if (row2 + 40 * dpr < h) {
-          drawMessages(ctx, w * 0.3 - sway * 0.15, row2, dpr * scale, bob2);
-          drawApprove(ctx, w * 0.72 + sway * 0.08, row2 + 4 * dpr, dpr * scale, approved, pulse, bob1);
-        }
-      } else {
-        // Deep: one quiet approve hint only, fully inside stage
-        drawApprove(ctx, w * 0.5, stageTop + 90 * dpr, dpr * 0.85, approved, pulse, bob1);
-      }
-    }
+    items.forEach((item) => {
+      const z = near + 70 + item.z01 * 320;
+      const by = bob * 6 * dpr * Math.sin(item.bobP + 1);
+      const [bx, byy, s] = project(item.wx * dpr + sway, -22 * dpr + by, z, vpX, vpY, focal);
+      const scale = Math.min(Math.max(s * 0.95, 0.7), 1.35);
+      item.draw(bx, byy, scale);
+    });
     ctx.restore();
 
     // Ticket only on demo station
     if (ticket && inDemo) {
-      const travel = 0.15 + st.ticketTravel * 0.65;
-      const kx = w * (0.45 + travel * 0.15);
-      const ky = stageTop + 30 * dpr + travel * 70 * dpr;
-      if (ky < h - 20 * dpr) {
-        ctx.globalAlpha = Math.min(1, 0.4 + st.ticketTravel);
-        drawTicket(ctx, kx, ky, dpr, ticket);
-        ctx.globalAlpha = 1;
-      }
+      const travel = 0.12 + st.ticketTravel * 0.72;
+      const z = near + 40 + travel * 240;
+      const [kx, ky, s] = project(0, 6 * dpr, z, vpX, vpY, focal);
+      ctx.globalAlpha = Math.min(1, 0.35 + st.ticketTravel);
+      drawTicket(ctx, kx, ky - 18 * dpr, s, ticket, dpr);
+      ctx.globalAlpha = 1;
     }
   }
 
@@ -395,11 +412,7 @@ export function initMobileStage(canvas) {
 
   return {
     setTicket(data) {
-      // Only keep ticket data; draw path already gates on station === demo
       ticket = data || null;
-      if (stationName !== 'demo') {
-        // keep data for when user scrolls into demo, but drawing is gated
-      }
     },
     dispose() {
       running = false;

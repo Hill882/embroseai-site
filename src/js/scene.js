@@ -7,20 +7,22 @@ const OK = 0x19a35b;
 const PAPER = 0xe8eefb;
 const DESK = 0x1a2438;
 
-// Camera steers into empty pockets: hero looks RIGHT at the desk (copy stays left), demo looks LEFT, dense sections pull far + dim hard.
+// Presence like the old Approval Floor: scene stays visible around type.
+// Approve steers into empty pockets. Dim is mild — quieter, never vanished.
 const STATIONS = {
-  hero:     { cam: [1.5, 4.8, 9.0], look: [9.8, -0.6, -0.8], approve: [10.6, 0, -1.4], dim: 0 },
-  demo:     { cam: [-4.8, 2.8, 5.6], look: [-2.9, 0.55, -0.4], approve: [-3.1, 0, -1.0], dim: 0.04 },
-  automate: { cam: [0.5, 9.5, 16.5], look: [0.2, -2.4, -7.0], approve: [0.3, 0, -7.5], dim: 0.78 },
-  services: { cam: [0.6, 10.2, 17.5], look: [0.2, -2.8, -7.5], approve: [0.3, 0, -8.0], dim: 0.88 },
-  crew:     { cam: [0.7, 10.4, 17.8], look: [0.2, -2.8, -7.6], approve: [0.3, 0, -8.1], dim: 0.9 },
-  local:    { cam: [1.8, 4.6, 8.8], look: [9.5, -0.4, -0.6], approve: [10.2, 0, -1.2], dim: 0.16 },
-  how:      { cam: [0.5, 9.8, 16.8], look: [0.2, -2.5, -7.2], approve: [0.3, 0, -7.7], dim: 0.82 },
-  about:    { cam: [0.5, 10.0, 17.0], look: [0.2, -2.6, -7.3], approve: [0.3, 0, -7.8], dim: 0.84 },
-  faq:      { cam: [0.6, 10.6, 18.0], look: [0.1, -3.0, -7.8], approve: [0.2, 0, -8.3], dim: 0.92 },
-  contact:  { cam: [0.4, 9.2, 16.0], look: [0.1, -2.2, -7.0], approve: [0.2, 0, -7.6], dim: 0.8 }
+  // Hero looks into the RIGHT margin past the hero-copy shade box (same pocket idea as the old gate).
+  hero:     { cam: [-1.8, 4.4, 9.0], look: [7.8, 0.95, -0.4], approve: [8.6, 0, 0.8], dim: 0 },
+  demo:     { cam: [-4.0, 2.7, 5.4], look: [-2.4, 0.7, -0.6], approve: [-2.6, 0, -1.0], dim: 0.05 },
+  automate: { cam: [0.4, 7.2, 15.5], look: [0.6, 0.1, -5.5], approve: [1.0, 0, -4.5], dim: 0.34 },
+  services: { cam: [0.5, 7.6, 16.2], look: [0.5, 0.15, -6.0], approve: [0.8, 0, -5.0], dim: 0.42 },
+  crew:     { cam: [0.5, 7.8, 16.5], look: [0.5, 0.15, -6.2], approve: [0.8, 0, -5.2], dim: 0.44 },
+  local:    { cam: [-0.5, 4.6, 9.2], look: [7.2, 0.8, -0.3], approve: [8.2, 0, 0.6], dim: 0.24 },
+  how:      { cam: [0.4, 7.4, 15.8], look: [0.5, 0.1, -5.6], approve: [0.9, 0, -4.6], dim: 0.38 },
+  about:    { cam: [0.4, 7.5, 16.0], look: [0.5, 0.1, -5.8], approve: [0.8, 0, -4.8], dim: 0.4 },
+  faq:      { cam: [0.5, 8.0, 16.8], look: [0.4, 0.1, -6.4], approve: [0.7, 0, -5.4], dim: 0.48 },
+  contact:  { cam: [0.3, 6.8, 15.2], look: [0.3, -0.1, -6.0], approve: [0.6, 0, -5.0], dim: 0.36 }
 };
-const TICKET_POS = [-3.0, 1.15, 0.4];
+const TICKET_POS = [-2.5, 1.25, 0.5];
 
 function v3(a) { return new THREE.Vector3(a[0], a[1], a[2]); }
 
@@ -82,21 +84,21 @@ function makePhoneFace() {
     ctx.fillStyle = '#0a1220';
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#19a35b';
-    ctx.beginPath(); ctx.arc(W / 2, H * 0.28, 42, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(W / 2, H * 0.28, 46, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#ffb347';
-    ctx.lineWidth = 8;
-    ctx.beginPath(); ctx.arc(W / 2, H * 0.28, 68, -1.0, 1.0); ctx.stroke();
+    ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.arc(W / 2, H * 0.28, 74, -1.0, 1.0); ctx.stroke();
     ctx.fillStyle = '#ffb347';
-    ctx.font = '800 44px Syne, system-ui, sans-serif';
+    ctx.font = '800 48px Syne, system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('Missed call', W / 2, H * 0.58);
     ctx.fillStyle = '#9aa8c0';
-    ctx.font = '500 28px "IBM Plex Sans", system-ui, sans-serif';
-    ctx.fillText('Shop phone', W / 2, H * 0.7);
+    ctx.font = '500 30px "IBM Plex Sans", system-ui, sans-serif';
+    ctx.fillText('Shop phone', W / 2, H * 0.72);
     ctx.fillStyle = '#e8eefb';
-    ctx.font = '600 30px "IBM Plex Sans", system-ui, sans-serif';
-    ctx.fillText('1 new', W / 2, H * 0.84);
-  }, 360, 520);
+    ctx.font = '600 32px "IBM Plex Sans", system-ui, sans-serif';
+    ctx.fillText('1 new', W / 2, H * 0.86);
+  }, 400, 560);
 }
 
 function makeQuoteFace() {
@@ -104,34 +106,30 @@ function makeQuoteFace() {
     ctx.fillStyle = '#edf1f8';
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#d7dee9';
-    ctx.fillRect(0, 0, W, 22);
+    ctx.fillRect(0, 0, W, 24);
+    ctx.fillStyle = '#ffb347';
+    roundRect(ctx, 24, 24, W - 48, 88, 18); ctx.fill();
+    ctx.fillStyle = '#0b1424';
+    ctx.font = '800 56px Syne, system-ui, sans-serif';
+    ctx.fillText('Waiting', 56, 84);
     ctx.fillStyle = '#0b1424';
     ctx.font = '800 52px Syne, system-ui, sans-serif';
-    ctx.fillText('Quote', 36, 90);
+    ctx.fillText('Quote', 36, 170);
     ctx.strokeStyle = '#0b5fff';
-    ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(36, 110); ctx.lineTo(200, 110); ctx.stroke();
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(36, 172); ctx.lineTo(220, 172); ctx.stroke();
     ctx.fillStyle = '#5a6a82';
-    ctx.font = '500 30px "IBM Plex Sans", system-ui, sans-serif';
+    ctx.font = '500 32px "IBM Plex Sans", system-ui, sans-serif';
     ['Service visit', 'Labor + parts', 'Ready to send'].forEach((line, i) => {
-      ctx.fillText(line, 36, 170 + i * 48);
+      ctx.fillText(line, 36, 230 + i * 52);
     });
-    // Waiting stamp — short plain word, not a case study
-    ctx.fillStyle = 'rgba(255,179,71,0.2)';
-    roundRect(ctx, 36, H - 120, 220, 64, 12); ctx.fill();
-    ctx.strokeStyle = '#ffb347';
-    ctx.lineWidth = 4;
-    ctx.stroke();
-    ctx.fillStyle = '#ffb347';
-    ctx.font = '800 34px Syne, system-ui, sans-serif';
-    ctx.fillText('Waiting', 60, H - 76);
-    ctx.strokeStyle = 'rgba(90,106,130,0.3)';
+    ctx.strokeStyle = 'rgba(90,106,130,0.28)';
     ctx.lineWidth = 2;
     for (let i = 0; i < 4; i++) {
-      const y = 330 + i * 32;
+      const y = 350 + i * 34;
       ctx.beginPath(); ctx.moveTo(36, y); ctx.lineTo(W - 40, y); ctx.stroke();
     }
-  }, 480, 620);
+  }, 520, 680);
 }
 
 function makeScheduleFace() {
@@ -139,10 +137,10 @@ function makeScheduleFace() {
     ctx.fillStyle = '#101b30';
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#0b5fff';
-    ctx.fillRect(0, 0, W, 90);
+    ctx.fillRect(0, 0, W, 100);
     ctx.fillStyle = '#fff';
-    ctx.font = '800 36px Syne, system-ui, sans-serif';
-    ctx.fillText("Today's schedule", 28, 58);
+    ctx.font = '800 40px Syne, system-ui, sans-serif';
+    ctx.fillText("Today's schedule", 28, 64);
     const slots = [
       ['9:00', 'Estimate', false],
       ['11:30', 'Follow-up', true],
@@ -150,16 +148,16 @@ function makeScheduleFace() {
       ['4:30', 'Call back', false]
     ];
     slots.forEach(([time, job, hot], i) => {
-      const y = 118 + i * 95;
+      const y = 128 + i * 100;
       ctx.fillStyle = hot ? 'rgba(255,179,71,0.28)' : 'rgba(11,95,255,0.16)';
-      roundRect(ctx, 22, y, W - 44, 78, 14); ctx.fill();
+      roundRect(ctx, 22, y, W - 44, 82, 14); ctx.fill();
       ctx.fillStyle = '#e8eefb';
-      ctx.font = '700 30px "IBM Plex Sans", system-ui, sans-serif';
-      ctx.fillText(time, 40, y + 48);
-      ctx.font = '500 28px "IBM Plex Sans", system-ui, sans-serif';
-      ctx.fillText(job, 160, y + 48);
+      ctx.font = '700 32px "IBM Plex Sans", system-ui, sans-serif';
+      ctx.fillText(time, 40, y + 52);
+      ctx.font = '500 30px "IBM Plex Sans", system-ui, sans-serif';
+      ctx.fillText(job, 170, y + 52);
     });
-  }, 520, 540);
+  }, 560, 560);
 }
 
 function makeMessagesFace() {
@@ -167,30 +165,30 @@ function makeMessagesFace() {
     ctx.fillStyle = '#101b30';
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#e8eefb';
-    ctx.font = '800 36px Syne, system-ui, sans-serif';
-    ctx.fillText('Messages', 28, 54);
+    ctx.font = '800 40px Syne, system-ui, sans-serif';
+    ctx.fillText('Messages', 28, 58);
     ctx.fillStyle = '#ffb347';
-    ctx.font = '600 24px "IBM Plex Sans", system-ui, sans-serif';
-    ctx.fillText('Waiting', 28, 90);
+    ctx.font = '600 26px "IBM Plex Sans", system-ui, sans-serif';
+    ctx.fillText('Waiting', 28, 96);
     const rows = [
       ['Customer', 'Can you send the quote?', '#ffb347'],
       ['Shop phone', 'Missed · call back', '#0b5fff'],
       ['Crew note', 'Ready for approval', '#19a35b']
     ];
     rows.forEach(([who, preview, color], i) => {
-      const y = 120 + i * 100;
+      const y = 128 + i * 108;
       ctx.fillStyle = 'rgba(255,255,255,0.06)';
-      roundRect(ctx, 20, y, W - 40, 84, 14); ctx.fill();
+      roundRect(ctx, 20, y, W - 40, 90, 14); ctx.fill();
       ctx.fillStyle = color;
-      ctx.beginPath(); ctx.arc(52, y + 42, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(54, y + 45, 13, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#e8eefb';
-      ctx.font = '700 26px "IBM Plex Sans", system-ui, sans-serif';
-      ctx.fillText(who, 78, y + 34);
+      ctx.font = '700 28px "IBM Plex Sans", system-ui, sans-serif';
+      ctx.fillText(who, 82, y + 36);
       ctx.fillStyle = '#9aa8c0';
-      ctx.font = '500 24px "IBM Plex Sans", system-ui, sans-serif';
-      ctx.fillText(preview, 78, y + 64);
+      ctx.font = '500 26px "IBM Plex Sans", system-ui, sans-serif';
+      ctx.fillText(preview, 82, y + 68);
     });
-  }, 520, 440);
+  }, 560, 480);
 }
 
 function makeApproveFace(approved) {
@@ -199,20 +197,20 @@ function makeApproveFace(approved) {
     ctx.fillStyle = '#101b30';
     ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = edge;
-    ctx.lineWidth = 14;
-    ctx.strokeRect(10, 10, W - 20, H - 20);
+    ctx.lineWidth = 16;
+    ctx.strokeRect(12, 12, W - 24, H - 24);
     ctx.fillStyle = '#e8eefb';
-    ctx.font = '800 58px Syne, system-ui, sans-serif';
-    ctx.fillText(approved ? 'Approved' : 'Approve', 48, 120);
+    ctx.font = '800 64px Syne, system-ui, sans-serif';
+    ctx.fillText(approved ? 'Approved' : 'Approve', 48, 130);
     ctx.fillStyle = '#9aa8c0';
-    ctx.font = '500 28px "IBM Plex Sans", system-ui, sans-serif';
-    ctx.fillText(approved ? 'A person signed off' : 'A person decides', 48, 175);
+    ctx.font = '500 30px "IBM Plex Sans", system-ui, sans-serif';
+    ctx.fillText(approved ? 'A person signed off' : 'A person decides', 48, 188);
     ctx.fillStyle = edge;
-    roundRect(ctx, 48, 230, 240, 90, 20); ctx.fill();
+    roundRect(ctx, 48, 250, 260, 100, 22); ctx.fill();
     ctx.fillStyle = '#0b1424';
-    ctx.font = '800 36px Syne, system-ui, sans-serif';
-    ctx.fillText(approved ? 'Done' : 'Hold', 110, 288);
-  }, 640, 380);
+    ctx.font = '800 40px Syne, system-ui, sans-serif';
+    ctx.fillText(approved ? 'Done' : 'Hold', 120, 316);
+  }, 680, 420);
 }
 
 export function createFloor(canvas) {
@@ -221,195 +219,225 @@ export function createFloor(canvas) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.12;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(INK);
-  scene.fog = new THREE.Fog(INK, 10, 28);
+  scene.fog = new THREE.Fog(INK, 12, 32);
 
-  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 55);
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 60);
   camera.position.fromArray(STATIONS.hero.cam);
   camera.lookAt(v3(STATIONS.hero.look));
 
-  scene.add(new THREE.HemisphereLight(0x3a5aaa, 0x1a140c, 0.65));
-  const key = new THREE.DirectionalLight(0xffe6c8, 1.15);
-  key.position.set(-5, 9, 4); scene.add(key);
-  const fill = new THREE.PointLight(BRAND, 1.8, 16, 1.7);
-  fill.position.set(5.5, 2.8, 2.0); scene.add(fill);
-  const lamp = new THREE.PointLight(WARM, 2.0, 12, 1.7);
-  lamp.position.set(2.5, 2.6, 1.0); scene.add(lamp);
-  const approveLight = new THREE.PointLight(WARM, 1.5, 8, 2);
-  approveLight.position.set(5.0, 1.6, -1.4); scene.add(approveLight);
+  scene.add(new THREE.HemisphereLight(0x4a6aaa, 0x1a140c, 0.75));
+  const key = new THREE.DirectionalLight(0xffe6c8, 1.25);
+  key.position.set(-4, 9, 5); scene.add(key);
+  const fill = new THREE.PointLight(BRAND, 2.4, 20, 1.5);
+  fill.position.set(4.5, 3.2, 2.5); scene.add(fill);
+  const lamp = new THREE.PointLight(WARM, 2.4, 14, 1.5);
+  lamp.position.set(-1.2, 3.0, 1.2); scene.add(lamp);
+  const approveLight = new THREE.PointLight(WARM, 2.0, 10, 1.8);
+  approveLight.position.set(5.4, 1.8, -1.1); scene.add(approveLight);
 
+  // Room floor with soft grid — presence like the old floor without sci-fi rails
   const roomFloor = new THREE.Mesh(
-    new THREE.PlaneGeometry(40, 40),
-    new THREE.MeshStandardMaterial({ color: 0x0a1220, metalness: 0.04, roughness: 0.95 })
+    new THREE.PlaneGeometry(48, 48),
+    new THREE.MeshStandardMaterial({ color: 0x0a1220, metalness: 0.04, roughness: 0.94 })
   );
   roomFloor.rotation.x = -Math.PI / 2;
   scene.add(roomFloor);
 
-  // Desk — far right / slightly back so hero copy stays a quiet left/center pocket
+  const grid = new THREE.GridHelper(36, 28, 0x1a335a, 0x132038);
+  grid.material.transparent = true;
+  grid.material.opacity = 0.38;
+  grid.position.y = 0.01;
+  scene.add(grid);
+
+  // Desk lives in the right viewport margin — past the hero-copy shade plate
   const deskGroup = new THREE.Group();
-  deskGroup.position.set(7.2, 0, -0.6);
+  deskGroup.position.set(5.6, 0.2, -0.05);
   scene.add(deskGroup);
 
   const deskTop = new THREE.Mesh(
-    new THREE.BoxGeometry(7.4, 0.18, 4.4),
-    new THREE.MeshStandardMaterial({ color: DESK, metalness: 0.2, roughness: 0.52 })
+    new THREE.BoxGeometry(9.2, 0.2, 5.2),
+    new THREE.MeshStandardMaterial({ color: DESK, metalness: 0.2, roughness: 0.5 })
   );
-  deskTop.position.set(0.6, 0.09, -0.3);
+  deskTop.position.set(0.5, 0.1, -0.2);
   deskGroup.add(deskTop);
 
-  // Subtle front edge — desk trim, not a sci-fi rail
   const trim = new THREE.Mesh(
-    new THREE.BoxGeometry(6.6, 0.04, 0.08),
-    new THREE.MeshStandardMaterial({ color: 0x2a3a55, metalness: 0.3, roughness: 0.45, emissive: BRAND, emissiveIntensity: 0.18 })
+    new THREE.BoxGeometry(8.4, 0.05, 0.1),
+    new THREE.MeshStandardMaterial({
+      color: 0x2a3a55, metalness: 0.35, roughness: 0.4, emissive: BRAND, emissiveIntensity: 0.35
+    })
   );
-  trim.position.set(0.6, 0.2, 1.85);
+  trim.position.set(0.5, 0.22, 2.25);
   deskGroup.add(trim);
 
   const legMat = new THREE.MeshStandardMaterial({ color: 0x121a28, metalness: 0.4, roughness: 0.42 });
-  for (const [lx, lz] of [[-2.7, 1.5], [3.7, 1.5], [-2.7, -2.1], [3.7, -2.1]]) {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.1, 0.14), legMat);
-    leg.position.set(lx, -0.5, lz);
+  for (const [lx, lz] of [[-3.6, 1.9], [4.4, 1.9], [-3.6, -2.4], [4.4, -2.4]]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.15, 0.16), legMat);
+    leg.position.set(lx, -0.52, lz);
     deskGroup.add(leg);
   }
 
-  const dustCount = 120;
+  const dustCount = 160;
   const dustGeo = new THREE.BufferGeometry();
   const dustPos = new Float32Array(dustCount * 3);
   for (let i = 0; i < dustCount; i++) {
-    dustPos[i * 3] = 1 + Math.random() * 8;
-    dustPos[i * 3 + 1] = Math.random() * 3.5;
-    dustPos[i * 3 + 2] = (Math.random() - 0.5) * 7;
+    dustPos[i * 3] = (Math.random() - 0.35) * 12;
+    dustPos[i * 3 + 1] = Math.random() * 4;
+    dustPos[i * 3 + 2] = (Math.random() - 0.5) * 10;
   }
   dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
   const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
-    color: 0xb9c8e6, size: 0.018, transparent: true, opacity: 0.28, depthWrite: false
+    color: 0xb9c8e6, size: 0.022, transparent: true, opacity: 0.35, depthWrite: false
   }));
   scene.add(dust);
 
-  // --- Shop phone (landline shape) ---
+  // --- Shop phone (large landline) ---
   const phone = new THREE.Group();
-  const phoneBase = new THREE.Mesh(
-    new THREE.BoxGeometry(0.85, 0.22, 1.15),
-    new THREE.MeshStandardMaterial({ color: 0x151f32, metalness: 0.35, roughness: 0.4 })
+  phone.add(new THREE.Mesh(
+    new THREE.BoxGeometry(1.35, 0.32, 1.7),
+    new THREE.MeshStandardMaterial({ color: 0x151f32, metalness: 0.35, roughness: 0.38 })
+  ));
+  const cradle = new THREE.Mesh(
+    new THREE.BoxGeometry(1.05, 0.12, 0.28),
+    new THREE.MeshStandardMaterial({ color: 0x1c273c, metalness: 0.3, roughness: 0.42 })
   );
-  phone.add(phoneBase);
-  const phoneCradle = new THREE.Mesh(
-    new THREE.BoxGeometry(0.7, 0.08, 0.2),
-    new THREE.MeshStandardMaterial({ color: 0x1c273c, metalness: 0.3, roughness: 0.45 })
-  );
-  phoneCradle.position.set(0, 0.15, -0.4);
-  phone.add(phoneCradle);
+  cradle.position.set(0, 0.22, -0.55);
+  phone.add(cradle);
   const handset = new THREE.Mesh(
-    new THREE.BoxGeometry(0.22, 0.12, 0.85),
+    new THREE.CapsuleGeometry(0.14, 0.95, 6, 12),
     new THREE.MeshStandardMaterial({ color: 0x1a2438, metalness: 0.3, roughness: 0.4 })
   );
-  handset.position.set(0, 0.28, -0.35);
+  handset.rotation.z = Math.PI / 2;
+  handset.position.set(0, 0.38, -0.5);
   phone.add(handset);
+  // keypad dots
+  const keyMat = new THREE.MeshStandardMaterial({ color: 0x2a3548, roughness: 0.5 });
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      const key = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, 0.16), keyMat);
+      key.position.set(-0.28 + c * 0.28, 0.18, 0.15 + r * 0.28);
+      phone.add(key);
+    }
+  }
   const phoneScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.55, 0.78),
+    new THREE.PlaneGeometry(0.95, 1.3),
     new THREE.MeshBasicMaterial({ map: makePhoneFace() })
   );
-  phoneScreen.rotation.x = -Math.PI / 2.4;
-  phoneScreen.position.set(0, 0.2, 0.22);
+  phoneScreen.rotation.x = -Math.PI / 2.55;
+  phoneScreen.position.set(0, 0.28, 0.35);
   phone.add(phoneScreen);
-  phone.position.set(-1.8, 0.28, 0.7);
-  phone.rotation.y = 0.4;
+  phone.position.set(-1.8, 0.4, 1.1);
+  phone.rotation.y = 0.25;
   deskGroup.add(phone);
 
-  // --- Waiting quote (paper flat on desk — recognizable sheet) ---
+  // --- Waiting quote (propped clipboard — readable face) ---
   const quoteGroup = new THREE.Group();
+  const clipboard = new THREE.Mesh(
+    new THREE.BoxGeometry(1.55, 0.06, 2.0),
+    new THREE.MeshStandardMaterial({ color: 0x2a3548, metalness: 0.25, roughness: 0.55 })
+  );
+  quoteGroup.add(clipboard);
+  const clip = new THREE.Mesh(
+    new THREE.BoxGeometry(0.55, 0.12, 0.28),
+    new THREE.MeshStandardMaterial({ color: 0x8a93a5, metalness: 0.6, roughness: 0.35 })
+  );
+  clip.position.set(0, 0.08, -0.85);
+  quoteGroup.add(clip);
   const paperUnder = new THREE.Mesh(
-    new THREE.BoxGeometry(1.2, 0.02, 1.5),
+    new THREE.BoxGeometry(1.4, 0.02, 1.85),
     new THREE.MeshStandardMaterial({ color: 0xd5dde9, roughness: 0.9 })
   );
-  paperUnder.position.set(0.05, 0, 0.04);
-  paperUnder.rotation.y = 0.1;
+  paperUnder.position.set(0.04, 0.05, 0.05);
+  paperUnder.rotation.z = 0.03;
   quoteGroup.add(paperUnder);
   const quoteSheet = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.15, 1.45),
+    new THREE.PlaneGeometry(1.55, 2.0),
     new THREE.MeshBasicMaterial({ map: makeQuoteFace() })
   );
-  quoteSheet.rotation.x = -Math.PI / 2.08;
-  quoteSheet.rotation.z = -0.14;
-  quoteSheet.position.y = 0.03;
+  quoteSheet.rotation.x = -Math.PI / 2.6;
+  quoteSheet.rotation.z = -0.04;
+  quoteSheet.position.set(0, 0.1, 0.05);
   quoteGroup.add(quoteSheet);
-  quoteGroup.position.set(0.05, 0.2, 0.55);
+  quoteGroup.position.set(0.35, 0.75, 0.9);
+  quoteGroup.rotation.x = -0.75;
+  quoteGroup.rotation.y = 0.08;
+  quoteGroup.scale.set(1.25, 1.25, 1.25);
   deskGroup.add(quoteGroup);
 
-  // --- Desk calendar (low stand — stays under type) ---
+  // --- Desk calendar (large upright) ---
   const calGroup = new THREE.Group();
   const calBase = new THREE.Mesh(
-    new THREE.BoxGeometry(1.4, 0.08, 0.55),
+    new THREE.BoxGeometry(1.9, 0.1, 0.7),
     new THREE.MeshStandardMaterial({ color: 0x121a28, roughness: 0.5 })
   );
-  calBase.position.set(0, 0, 0.18);
+  calBase.position.set(0, 0, 0.25);
   calGroup.add(calBase);
   const calFace = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.35, 1.15),
+    new THREE.PlaneGeometry(1.85, 1.85),
     new THREE.MeshBasicMaterial({ map: makeScheduleFace() })
   );
-  calFace.position.set(0, 0.55, 0.02);
-  calFace.rotation.x = -0.55;
+  calFace.position.set(0, 0.95, -0.05);
+  calFace.rotation.x = -0.2;
   calGroup.add(calFace);
-  calGroup.position.set(1.85, 0.2, 0.4);
+  // spiral rings
+  const ringMat = new THREE.MeshStandardMaterial({ color: 0x8a93a5, metalness: 0.7, roughness: 0.3 });
+  for (let i = 0; i < 5; i++) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.015, 6, 12), ringMat);
+    ring.rotation.y = Math.PI / 2;
+    ring.position.set(-0.7 + i * 0.35, 1.85, -0.05);
+    calGroup.add(ring);
+  }
+  calGroup.position.set(2.0, 0.25, 0.1);
   deskGroup.add(calGroup);
 
-  // --- Messages tablet (reclined on desk) ---
+  // --- Messages tablet (large, facing camera) ---
   const msgGroup = new THREE.Group();
   const msgFrame = new THREE.Mesh(
-    new THREE.BoxGeometry(1.5, 1.05, 0.08),
-    new THREE.MeshStandardMaterial({ color: 0x151f32, metalness: 0.4, roughness: 0.4 })
+    new THREE.BoxGeometry(2.15, 1.55, 0.1),
+    new THREE.MeshStandardMaterial({ color: 0x151f32, metalness: 0.4, roughness: 0.38, emissive: WARM, emissiveIntensity: 0.12 })
   );
   msgGroup.add(msgFrame);
   const msgFace = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.36, 0.92),
+    new THREE.PlaneGeometry(1.95, 1.35),
     new THREE.MeshBasicMaterial({ map: makeMessagesFace() })
   );
-  msgFace.position.z = 0.045;
+  msgFace.position.z = 0.06;
   msgGroup.add(msgFace);
-  msgGroup.position.set(3.5, 0.55, -0.2);
-  msgGroup.rotation.x = -1.05;
-  msgGroup.rotation.y = -0.25;
+  msgGroup.position.set(3.55, 1.35, -0.55);
+  msgGroup.rotation.x = -0.12;
+  msgGroup.rotation.y = -0.18;
   deskGroup.add(msgGroup);
 
-  // --- Approve tablet (steered by station; reclined so it stays in the pocket) ---
+  // --- Approve pad (steered) ---
   const approvePad = new THREE.Group();
   const padFrameMat = new THREE.MeshStandardMaterial({
-    color: 0x121a2a, metalness: 0.35, roughness: 0.4, emissive: WARM, emissiveIntensity: 0.35
+    color: 0x121a2a, metalness: 0.35, roughness: 0.38, emissive: WARM, emissiveIntensity: 0.45
   });
-  approvePad.add(new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.05, 0.09), padFrameMat));
+  approvePad.add(new THREE.Mesh(new THREE.BoxGeometry(2.35, 1.45, 0.12), padFrameMat));
   let approveTex = makeApproveFace(false);
   const padScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.55, 0.92),
+    new THREE.PlaneGeometry(2.15, 1.25),
     new THREE.MeshBasicMaterial({ map: approveTex })
   );
-  padScreen.position.z = 0.05;
+  padScreen.position.z = 0.07;
   approvePad.add(padScreen);
-  approvePad.position.set(9.4, 0.55, -2.2);
-  approvePad.rotation.x = -1.0;
+  approvePad.scale.set(1.25, 1.25, 1.25);
+  approvePad.position.set(8.6, 1.0, 0.8);
   scene.add(approvePad);
 
-  const notepad = new THREE.Mesh(
-    new THREE.BoxGeometry(0.7, 0.03, 0.95),
-    new THREE.MeshStandardMaterial({ color: PAPER, roughness: 0.85 })
-  );
-  notepad.position.set(-2.0, 0.2, -1.15);
-  notepad.rotation.y = 0.4;
-  deskGroup.add(notepad);
-
-  const billboards = [];
+  // Titles live on the object faces (phone / quote / calendar / messages / approve) — no floating plaques through the H1
 
   const ticketMat = new THREE.MeshBasicMaterial({
     color: 0xffffff, transparent: true, depthWrite: false, side: THREE.DoubleSide
   });
-  const ticket = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 0.78), ticketMat);
+  const ticket = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.85), ticketMat);
   ticket.position.set(...TICKET_POS);
   ticket.scale.setScalar(0);
   scene.add(ticket);
-  billboards.push(ticket);
   let ticketTex = null;
   let onDemo = false;
 
@@ -447,7 +475,7 @@ export function createFloor(canvas) {
     padScreen.material.map = approveTex;
     padScreen.material.needsUpdate = true;
     padFrameMat.emissive = new THREE.Color(approved ? OK : WARM);
-    padFrameMat.emissiveIntensity = approved ? 0.6 : 0.35;
+    padFrameMat.emissiveIntensity = approved ? 0.7 : 0.45;
     approveLight.color.setHex(approved ? OK : WARM);
   }
 
@@ -460,50 +488,37 @@ export function createFloor(canvas) {
     requestAnimationFrame(tick);
     const t = clock.getElapsedTime();
 
-    dust.rotation.y = t * 0.008;
+    dust.rotation.y = t * 0.01;
     const pos = dust.geometry.attributes.position;
     for (let i = 0; i < pos.count; i += 4) {
-      let y = pos.getY(i) + 0.0014;
-      if (y > 3.5) y = 0.1;
+      let y = pos.getY(i) + 0.0015;
+      if (y > 4) y = 0.1;
       pos.setY(i, y);
     }
     pos.needsUpdate = true;
 
-    // Soft desk life
-    phone.position.y = 0.28 + Math.sin(t * 2.0) * 0.012;
-    quoteGroup.rotation.z = -0.14 + Math.sin(t * 0.8) * 0.01;
-    calFace.rotation.x = -0.55 + Math.sin(t * 0.9 + 1) * 0.02;
-    msgGroup.position.y = 0.55 + Math.sin(t * 1.3 + 0.5) * 0.012;
+    phone.position.y = 0.4 + Math.sin(t * 1.8) * 0.015;
+    quoteGroup.rotation.z = -0.05 + Math.sin(t * 0.7) * 0.012;
+    calFace.rotation.x = -0.2 + Math.sin(t * 0.85 + 1) * 0.025;
+    msgGroup.position.y = 1.35 + Math.sin(t * 1.25 + 0.4) * 0.02;
 
     camCur.lerp(camT, 0.06);
     lookCur.lerp(lookT, 0.06);
     approveCur.lerp(approveT, 0.08);
-    approvePad.position.set(approveCur.x, 0.55, approveCur.z);
-    approveLight.position.set(approveCur.x, 1.2, approveCur.z);
+    approvePad.position.set(approveCur.x, onDemo ? 1.15 : 0.85, approveCur.z);
+    approveLight.position.set(approveCur.x, onDemo ? 1.8 : 1.5, approveCur.z);
 
     dimCur += (dimTgt - dimCur) * 0.06;
-    canvas.style.opacity = String(1 - dimCur * 0.78);
-    // Sink / shrink the desk in dense text sections so boards don't punch through cards
-    const sink = dimCur * 2.4;
-    deskGroup.position.y = -sink;
-    deskGroup.scale.setScalar(Math.max(0.2, 1 - dimCur * 0.75));
-    camera.position.set(camCur.x + pointer.x * 0.22, camCur.y + pointer.y * 0.12, camCur.z);
-    camera.lookAt(lookCur.x + pointer.x * 0.08, lookCur.y, lookCur.z);
+    // Mild fade like the old floor — scene stays present through dense sections
+    canvas.style.opacity = String(1 - dimCur * 0.28);
+    camera.position.set(camCur.x + pointer.x * 0.25, camCur.y + pointer.y * 0.14, camCur.z);
+    camera.lookAt(lookCur.x + pointer.x * 0.1, lookCur.y, lookCur.z);
 
-    // Keep approve pad readable without standing it into the hero type
-    if (onDemo) {
-      approvePad.lookAt(camera.position.x, approvePad.position.y + 0.2, camera.position.z);
-    } else {
-      approvePad.rotation.x = -1.0;
-      approvePad.rotation.y = -0.35;
-      approvePad.rotation.z = 0;
-    }
-    if (ticket.scale.x > 0) {
-      ticket.lookAt(camera.position.x, camera.position.y - 0.1, camera.position.z);
-    }
+    approvePad.quaternion.copy(camera.quaternion);
+    if (ticket.scale.x > 0) ticket.quaternion.copy(camera.quaternion);
 
-    const pulse = 0.3 + Math.sin(t * 2.5) * 0.12;
-    if (!approvedGlow) padFrameMat.emissiveIntensity = pulse + 0.25;
+    const pulse = 0.35 + Math.sin(t * 2.6) * 0.15;
+    if (!approvedGlow) padFrameMat.emissiveIntensity = pulse + 0.3;
     renderer.render(scene, camera);
   }
 
@@ -552,7 +567,7 @@ export function createFloor(canvas) {
   resetIdleTimer();
   tick();
 
-  const api = {
+  return {
     setStation(from, to, t) {
       const A = STATIONS[from] || STATIONS.hero;
       const B = STATIONS[to] || A;
@@ -561,7 +576,6 @@ export function createFloor(canvas) {
       lookT.lerpVectors(v3(A.look), v3(B.look), k);
       approveT.lerpVectors(v3(A.approve), v3(B.approve), k);
       dimTgt = (A.dim ?? 0) + ((B.dim ?? 0) - (A.dim ?? 0)) * k;
-      // Primary station only — do not treat hero→demo scrub as demo (that put the sample ticket on the hero desk).
       onDemo = from === 'demo';
       syncTicketVisibility();
     },
@@ -577,10 +591,8 @@ export function createFloor(canvas) {
       ticketTex = makeTicketTexture(data);
       ticketMat.map = ticketTex;
       ticketMat.needsUpdate = true;
-      // Never force the sample ticket onto the hero desk — only show on demo station
       syncTicketVisibility();
       approvedGlow = (data.status || '').toUpperCase() === 'APPROVED';
-      // Approve pad may react to demo progress globally; the paper ticket stays demo-only
       if (onDemo) setApproveVisual(approvedGlow);
       else setApproveVisual(false);
     },
@@ -593,5 +605,4 @@ export function createFloor(canvas) {
       renderer.dispose();
     }
   };
-  return api;
 }
