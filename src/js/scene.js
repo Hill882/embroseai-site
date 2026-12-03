@@ -10,13 +10,14 @@ const DESK = 0x1a2438;
 // Presence like the old Approval Floor: scene stays visible around type.
 // Approve steers into empty pockets. Dim is mild — quieter, never vanished.
 const STATIONS = {
-  // Hero looks into the RIGHT margin past the hero-copy shade box (same pocket idea as the old gate).
-  hero:     { cam: [-1.8, 4.4, 9.0], look: [7.8, 0.95, -0.4], approve: [8.6, 0, 0.8], dim: 0 },
+  // lookAt is screen-center. Aim above the desk cluster so the five objects sit in the
+  // lower-right pocket (right of CTAs, below the H1) — same desk clarity as the bare scene.
+  hero:     { cam: [0.8, 5.9, 9.4], look: [5.0, 3.4, 0.0], approve: [8.85, 0, 1.7], dim: 0 },
   demo:     { cam: [-4.0, 2.7, 5.4], look: [-2.4, 0.7, -0.6], approve: [-2.6, 0, -1.0], dim: 0.05 },
   automate: { cam: [0.4, 7.2, 15.5], look: [0.6, 0.1, -5.5], approve: [1.0, 0, -4.5], dim: 0.34 },
   services: { cam: [0.5, 7.6, 16.2], look: [0.5, 0.15, -6.0], approve: [0.8, 0, -5.0], dim: 0.42 },
   crew:     { cam: [0.5, 7.8, 16.5], look: [0.5, 0.15, -6.2], approve: [0.8, 0, -5.2], dim: 0.44 },
-  local:    { cam: [-0.5, 4.6, 9.2], look: [7.2, 0.8, -0.3], approve: [8.2, 0, 0.6], dim: 0.24 },
+  local:    { cam: [0.8, 5.6, 9.4], look: [4.9, 3.0, -0.1], approve: [8.7, 0, 1.6], dim: 0.22 },
   how:      { cam: [0.4, 7.4, 15.8], look: [0.5, 0.1, -5.6], approve: [0.9, 0, -4.6], dim: 0.38 },
   about:    { cam: [0.4, 7.5, 16.0], look: [0.5, 0.1, -5.8], approve: [0.8, 0, -4.8], dim: 0.4 },
   faq:      { cam: [0.5, 8.0, 16.8], look: [0.4, 0.1, -6.4], approve: [0.7, 0, -5.4], dim: 0.48 },
@@ -223,7 +224,7 @@ export function createFloor(canvas) {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(INK);
-  scene.fog = new THREE.Fog(INK, 12, 32);
+  scene.fog = new THREE.Fog(INK, 14, 28);
 
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 60);
   camera.position.fromArray(STATIONS.hero.cam);
@@ -232,35 +233,29 @@ export function createFloor(canvas) {
   scene.add(new THREE.HemisphereLight(0x4a6aaa, 0x1a140c, 0.75));
   const key = new THREE.DirectionalLight(0xffe6c8, 1.25);
   key.position.set(-4, 9, 5); scene.add(key);
-  const fill = new THREE.PointLight(BRAND, 2.4, 20, 1.5);
-  fill.position.set(4.5, 3.2, 2.5); scene.add(fill);
-  const lamp = new THREE.PointLight(WARM, 2.4, 14, 1.5);
-  lamp.position.set(-1.2, 3.0, 1.2); scene.add(lamp);
-  const approveLight = new THREE.PointLight(WARM, 2.0, 10, 1.8);
-  approveLight.position.set(5.4, 1.8, -1.1); scene.add(approveLight);
+  const fill = new THREE.PointLight(BRAND, 2.8, 22, 1.5);
+  fill.position.set(6.2, 3.4, 2.8); scene.add(fill);
+  const lamp = new THREE.PointLight(WARM, 2.6, 16, 1.5);
+  lamp.position.set(4.0, 3.0, 2.0); scene.add(lamp);
+  const approveLight = new THREE.PointLight(WARM, 2.2, 12, 1.8);
+  approveLight.position.set(8.0, 1.8, 1.2); scene.add(approveLight);
 
-  // Room floor with soft grid — presence like the old floor without sci-fi rails
+  // Quiet matte ground — no grid, no specular floor lines. Desk + objects are the subject.
   const roomFloor = new THREE.Mesh(
     new THREE.PlaneGeometry(48, 48),
-    new THREE.MeshStandardMaterial({ color: 0x0a1220, metalness: 0.04, roughness: 0.94 })
+    new THREE.MeshStandardMaterial({ color: 0x080e18, metalness: 0, roughness: 1 })
   );
   roomFloor.rotation.x = -Math.PI / 2;
   scene.add(roomFloor);
 
-  const grid = new THREE.GridHelper(36, 28, 0x1a335a, 0x132038);
-  grid.material.transparent = true;
-  grid.material.opacity = 0.38;
-  grid.position.y = 0.01;
-  scene.add(grid);
-
-  // Desk lives in the right viewport margin — past the hero-copy shade plate
+  // Desk sits right of lookAt so the standing set fills the lower-right pocket
   const deskGroup = new THREE.Group();
-  deskGroup.position.set(5.6, 0.2, -0.05);
+  deskGroup.position.set(6.55, 0.05, 0.7);
   scene.add(deskGroup);
 
   const deskTop = new THREE.Mesh(
     new THREE.BoxGeometry(9.2, 0.2, 5.2),
-    new THREE.MeshStandardMaterial({ color: DESK, metalness: 0.2, roughness: 0.5 })
+    new THREE.MeshStandardMaterial({ color: DESK, metalness: 0.02, roughness: 0.88 })
   );
   deskTop.position.set(0.5, 0.1, -0.2);
   deskGroup.add(deskTop);
@@ -281,17 +276,18 @@ export function createFloor(canvas) {
     deskGroup.add(leg);
   }
 
-  const dustCount = 160;
+  // Soft dust near the desk only — no floor-dot field that reads as a Tron grid
+  const dustCount = 70;
   const dustGeo = new THREE.BufferGeometry();
   const dustPos = new Float32Array(dustCount * 3);
   for (let i = 0; i < dustCount; i++) {
-    dustPos[i * 3] = (Math.random() - 0.35) * 12;
-    dustPos[i * 3 + 1] = Math.random() * 4;
-    dustPos[i * 3 + 2] = (Math.random() - 0.5) * 10;
+    dustPos[i * 3] = 3.5 + (Math.random() - 0.2) * 8;
+    dustPos[i * 3 + 1] = 0.3 + Math.random() * 1.6;
+    dustPos[i * 3 + 2] = -1.5 + (Math.random() - 0.3) * 5;
   }
   dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
   const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
-    color: 0xb9c8e6, size: 0.022, transparent: true, opacity: 0.35, depthWrite: false
+    color: 0xb9c8e6, size: 0.02, transparent: true, opacity: 0.28, depthWrite: false
   }));
   scene.add(dust);
 
@@ -330,8 +326,8 @@ export function createFloor(canvas) {
   phoneScreen.rotation.x = -Math.PI / 2.55;
   phoneScreen.position.set(0, 0.28, 0.35);
   phone.add(phoneScreen);
-  phone.position.set(-1.8, 0.4, 1.1);
-  phone.rotation.y = 0.25;
+  phone.position.set(-2.5, 0.35, 1.15);
+  phone.rotation.y = 0.28;
   deskGroup.add(phone);
 
   // --- Waiting quote (propped clipboard — readable face) ---
@@ -362,43 +358,42 @@ export function createFloor(canvas) {
   quoteSheet.rotation.z = -0.04;
   quoteSheet.position.set(0, 0.1, 0.05);
   quoteGroup.add(quoteSheet);
-  quoteGroup.position.set(0.35, 0.75, 0.9);
-  quoteGroup.rotation.x = -0.75;
+  quoteGroup.position.set(-0.35, 0.32, 0.95);
+  quoteGroup.rotation.x = -0.72;
   quoteGroup.rotation.y = 0.08;
-  quoteGroup.scale.set(1.25, 1.25, 1.25);
+  quoteGroup.scale.set(1.1, 1.1, 1.1);
   deskGroup.add(quoteGroup);
 
-  // --- Desk calendar (large upright) ---
+  // --- Desk calendar (nearly flat on the desk — short silhouette for the pocket) ---
   const calGroup = new THREE.Group();
   const calBase = new THREE.Mesh(
-    new THREE.BoxGeometry(1.9, 0.1, 0.7),
-    new THREE.MeshStandardMaterial({ color: 0x121a28, roughness: 0.5 })
+    new THREE.BoxGeometry(1.9, 0.08, 0.55),
+    new THREE.MeshStandardMaterial({ color: 0x121a28, roughness: 0.55 })
   );
-  calBase.position.set(0, 0, 0.25);
+  calBase.position.set(0, 0, 0.15);
   calGroup.add(calBase);
   const calFace = new THREE.Mesh(
     new THREE.PlaneGeometry(1.85, 1.85),
     new THREE.MeshBasicMaterial({ map: makeScheduleFace() })
   );
-  calFace.position.set(0, 0.95, -0.05);
-  calFace.rotation.x = -0.2;
+  calFace.position.set(0, 0.35, 0.28);
+  calFace.rotation.x = -0.95;
   calGroup.add(calFace);
-  // spiral rings
   const ringMat = new THREE.MeshStandardMaterial({ color: 0x8a93a5, metalness: 0.7, roughness: 0.3 });
   for (let i = 0; i < 5; i++) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.015, 6, 12), ringMat);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 12), ringMat);
     ring.rotation.y = Math.PI / 2;
-    ring.position.set(-0.7 + i * 0.35, 1.85, -0.05);
+    ring.position.set(-0.7 + i * 0.35, 0.28, -0.45);
     calGroup.add(ring);
   }
-  calGroup.position.set(2.0, 0.25, 0.1);
+  calGroup.position.set(0.95, 0.14, 1.05);
   deskGroup.add(calGroup);
 
-  // --- Messages tablet (large, facing camera) ---
+  // --- Messages tablet (flat on desk) ---
   const msgGroup = new THREE.Group();
   const msgFrame = new THREE.Mesh(
     new THREE.BoxGeometry(2.15, 1.55, 0.1),
-    new THREE.MeshStandardMaterial({ color: 0x151f32, metalness: 0.4, roughness: 0.38, emissive: WARM, emissiveIntensity: 0.12 })
+    new THREE.MeshStandardMaterial({ color: 0x151f32, metalness: 0.35, roughness: 0.42, emissive: WARM, emissiveIntensity: 0.12 })
   );
   msgGroup.add(msgFrame);
   const msgFace = new THREE.Mesh(
@@ -407,12 +402,13 @@ export function createFloor(canvas) {
   );
   msgFace.position.z = 0.06;
   msgGroup.add(msgFace);
-  msgGroup.position.set(3.55, 1.35, -0.55);
-  msgGroup.rotation.x = -0.12;
-  msgGroup.rotation.y = -0.18;
+  // Tip toward camera enough that "Messages" reads, still short of the H1 band
+  msgGroup.position.set(3.25, 0.42, 0.95);
+  msgGroup.rotation.x = -0.85;
+  msgGroup.rotation.y = -0.12;
   deskGroup.add(msgGroup);
 
-  // --- Approve pad (steered) ---
+  // --- Approve pad (steered; hero station parks it on the desk in the pocket) ---
   const approvePad = new THREE.Group();
   const padFrameMat = new THREE.MeshStandardMaterial({
     color: 0x121a2a, metalness: 0.35, roughness: 0.38, emissive: WARM, emissiveIntensity: 0.45
@@ -425,8 +421,8 @@ export function createFloor(canvas) {
   );
   padScreen.position.z = 0.07;
   approvePad.add(padScreen);
-  approvePad.scale.set(1.25, 1.25, 1.25);
-  approvePad.position.set(8.6, 1.0, 0.8);
+  approvePad.scale.set(1.0, 1.0, 1.0);
+  approvePad.position.set(8.2, 0.42, 1.55);
   scene.add(approvePad);
 
   // Titles live on the object faces (phone / quote / calendar / messages / approve) — no floating plaques through the H1
@@ -491,22 +487,23 @@ export function createFloor(canvas) {
     dust.rotation.y = t * 0.01;
     const pos = dust.geometry.attributes.position;
     for (let i = 0; i < pos.count; i += 4) {
-      let y = pos.getY(i) + 0.0015;
-      if (y > 4) y = 0.1;
+      let y = pos.getY(i) + 0.0012;
+      if (y > 2.2) y = 0.3;
       pos.setY(i, y);
     }
     pos.needsUpdate = true;
 
-    phone.position.y = 0.4 + Math.sin(t * 1.8) * 0.015;
-    quoteGroup.rotation.z = -0.05 + Math.sin(t * 0.7) * 0.012;
-    calFace.rotation.x = -0.2 + Math.sin(t * 0.85 + 1) * 0.025;
-    msgGroup.position.y = 1.35 + Math.sin(t * 1.25 + 0.4) * 0.02;
+    phone.position.y = 0.35 + Math.sin(t * 1.8) * 0.012;
+    quoteGroup.rotation.z = -0.05 + Math.sin(t * 0.7) * 0.01;
+    calFace.rotation.x = -0.95 + Math.sin(t * 0.85 + 1) * 0.015;
+    msgGroup.position.y = 0.42 + Math.sin(t * 1.25 + 0.4) * 0.012;
 
     camCur.lerp(camT, 0.06);
     lookCur.lerp(lookT, 0.06);
     approveCur.lerp(approveT, 0.08);
-    approvePad.position.set(approveCur.x, onDemo ? 1.15 : 0.85, approveCur.z);
-    approveLight.position.set(approveCur.x, onDemo ? 1.8 : 1.5, approveCur.z);
+    // Keep approve low on desk for hero/local; upright only on the demo station
+    approvePad.position.set(approveCur.x, onDemo ? 1.05 : 0.55, approveCur.z);
+    approveLight.position.set(approveCur.x, onDemo ? 1.7 : 1.3, approveCur.z);
 
     dimCur += (dimTgt - dimCur) * 0.06;
     // Mild fade like the old floor — scene stays present through dense sections
@@ -514,7 +511,12 @@ export function createFloor(canvas) {
     camera.position.set(camCur.x + pointer.x * 0.25, camCur.y + pointer.y * 0.14, camCur.z);
     camera.lookAt(lookCur.x + pointer.x * 0.1, lookCur.y, lookCur.z);
 
-    approvePad.quaternion.copy(camera.quaternion);
+    if (onDemo) {
+      approvePad.quaternion.copy(camera.quaternion);
+    } else {
+      // Reclined on the desk so the pad stays in the lower-right pocket under the H1
+      approvePad.rotation.set(-0.72, -0.28, 0.05);
+    }
     if (ticket.scale.x > 0) ticket.quaternion.copy(camera.quaternion);
 
     const pulse = 0.35 + Math.sin(t * 2.6) * 0.15;

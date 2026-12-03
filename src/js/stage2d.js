@@ -1,5 +1,5 @@
 /* Lightweight 2D office desk for mobile. No Three.js, no GSAP, no Lenis.
-   Lower-stage presence like the old Approval Floor — objects under type, not on it. */
+   Desk + five objects in a clear lower band — never under hero CTAs or through type. */
 
 const INK = '#070c16';
 
@@ -246,10 +246,14 @@ export function initMobileStage(canvas) {
     camZ += 0.0035 + st.scrollP * 0.0018;
 
     const dpr = w / (canvas.clientWidth || 1);
-    const vpX = w * (0.5 + px * 0.04);
-    // Vanishing point in the lower half — same presence model as the old 2D floor
-    const vpY = h * (deep ? 0.84 : inDemo ? 0.74 : 0.78) + py * 8 * dpr;
-    const focal = 190 * dpr;
+    const onHero = st.name === 'hero';
+    // Labeled objects only in clear lower bands — never under hero CTAs, never through
+    // Approval Floor intro type, never on automate/services (no card ghosts).
+    const showObjects = (onHero && st.t > 0.48) || inDemo;
+    const vpX = w * (0.5 + px * 0.03);
+    // Desk band sits very low under type
+    const vpY = h * (deep ? 0.9 : inDemo ? 0.9 : onHero ? 0.9 : 0.86) + py * 6 * dpr;
+    const focal = 200 * dpr;
     const near = 40;
     const far = 780;
     const t = now / 1000;
@@ -259,53 +263,33 @@ export function initMobileStage(canvas) {
     ctx.fillStyle = INK;
     ctx.fillRect(0, 0, w, h);
 
+    // Deep sections (services+): ink only — no desk props or trim through pricing cards
+    if (deep) return;
+
     // Soft stars above the stage
     ctx.fillStyle = 'rgba(200,214,240,0.55)';
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < 22; i++) {
       const sx = ((i * 97) % 1000) / 1000 * w;
-      const sy = ((i * 53) % 700) / 700 * (vpY * 0.88);
-      ctx.globalAlpha = 0.2 + ((i * 13) % 8) / 18;
+      const sy = ((i * 53) % 700) / 700 * (vpY * 0.9);
+      ctx.globalAlpha = 0.15 + ((i * 13) % 8) / 22;
       ctx.fillRect(sx, sy, dpr, dpr);
     }
     ctx.globalAlpha = 1;
 
-    // Floor wash into vanishing point
-    const floor = ctx.createLinearGradient(0, vpY, 0, h);
+    // Quiet dark desk wash — soft band, not a vanishing-point Tron floor
+    const floor = ctx.createLinearGradient(0, vpY - 10 * dpr, 0, h);
     floor.addColorStop(0, 'rgba(11,20,36,0)');
-    floor.addColorStop(0.12, 'rgba(26,36,56,0.55)');
-    floor.addColorStop(1, 'rgba(13,20,34,1)');
+    floor.addColorStop(0.25, 'rgba(18,28,44,0.7)');
+    floor.addColorStop(1, 'rgba(10,16,26,1)');
     ctx.fillStyle = floor;
-    ctx.beginPath();
-    ctx.moveTo(0, h);
-    ctx.lineTo(w, h);
-    ctx.lineTo(vpX + 48, vpY);
-    ctx.lineTo(vpX - 48, vpY);
-    ctx.closePath();
-    ctx.fill();
+    ctx.fillRect(0, vpY - 8 * dpr, w, h - (vpY - 8 * dpr));
 
-    // Perspective planks (desk depth, not sci-fi rails)
-    ctx.lineWidth = Math.max(1, dpr);
-    const zOff = (camZ * 70) % 46;
-    ctx.strokeStyle = 'rgba(36,52,78,0.7)';
-    for (let i = 0; i < 14; i++) {
-      const z = near + i * 46 + (46 - zOff);
-      if (z > far) continue;
-      const [, y] = project(0, 70 * dpr, z, vpX, vpY, focal);
-      const half = 220 * dpr * (focal / z);
-      ctx.globalAlpha = Math.max(0.08, 1 - i / 14) * 0.7;
-      ctx.beginPath();
-      ctx.moveTo(vpX - half, y);
-      ctx.lineTo(vpX + half, y);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-
-    // Front desk trim
-    ctx.strokeStyle = 'rgba(11,95,255,0.7)';
-    ctx.lineWidth = 2.5 * dpr;
+    // Front desk trim only
+    ctx.strokeStyle = 'rgba(11,95,255,0.65)';
+    ctx.lineWidth = 2.2 * dpr;
     ctx.beginPath();
-    ctx.moveTo(w * 0.06, vpY + 14 * dpr);
-    ctx.lineTo(w * 0.94, vpY + 8 * dpr);
+    ctx.moveTo(w * 0.08, vpY + 10 * dpr);
+    ctx.lineTo(w * 0.92, vpY + 6 * dpr);
     ctx.stroke();
 
     // Dust in the stage
@@ -315,51 +299,47 @@ export function initMobileStage(canvas) {
       if (d.z < 0) d.z = 1;
       const z = near + d.z * (far - near);
       const [dx, dy, s] = project((d.x - 0.5) * 160 * dpr, (d.y - 0.35) * 80 * dpr, z, vpX, vpY, focal);
-      ctx.globalAlpha = 0.28 * (1 - d.z);
+      ctx.globalAlpha = 0.22 * (1 - d.z);
       ctx.beginPath();
-      ctx.arc(dx, dy, d.s * s * 1.2, 0, Math.PI * 2);
+      ctx.arc(dx, dy, d.s * s * 1.1, 0, Math.PI * 2);
       ctx.fill();
     });
     ctx.globalAlpha = 1;
 
-    // Office objects projected into the lower stage — always present, quieter when deep
-    const bob = Math.sin(t * 1.6);
-    const sway = px * 10 * dpr;
-    ctx.save();
-    if (deep) ctx.globalAlpha = 0.72;
+    // Labeled objects: clear horizontal band, not piled, never through services cards
+    if (showObjects) {
+      const bob = Math.sin(t * 1.6);
+      const sway = px * 8 * dpr;
+      // Spaced across the desk — same depth so labels stay complete and uncut
+      const items = [
+        { draw: (x, y, s) => drawPhone(ctx, x, y, s, dpr), wx: -155, bobP: 0 },
+        { draw: (x, y, s) => drawQuote(ctx, x, y, s, dpr), wx: -78, bobP: 1.1 },
+        { draw: (x, y, s) => drawSchedule(ctx, x, y, s, dpr), wx: 0, bobP: 2.0 },
+        { draw: (x, y, s) => drawMessages(ctx, x, y, s, dpr), wx: 78, bobP: 0.5 },
+        { draw: (x, y, s) => drawApprove(ctx, x, y, s, dpr, approved, pulse), wx: 152, bobP: 1.6 }
+      ];
 
-    // Demo: keep objects near/low so they sit in the stage band under the card
-    const items = inDemo ? [
-      { draw: (x, y, s) => drawPhone(ctx, x, y, s, dpr), wx: -130, z01: 0.1, bobP: 0 },
-      { draw: (x, y, s) => drawQuote(ctx, x, y, s, dpr), wx: -30, z01: 0.16, bobP: 1.1 },
-      { draw: (x, y, s) => drawSchedule(ctx, x, y, s, dpr), wx: 100, z01: 0.14, bobP: 2.0 },
-      { draw: (x, y, s) => drawMessages(ctx, x, y, s, dpr), wx: -90, z01: 0.24, bobP: 0.5 },
-      { draw: (x, y, s) => drawApprove(ctx, x, y, s, dpr, approved, pulse), wx: 115, z01: 0.28, bobP: 1.6 }
-    ] : [
-      { draw: (x, y, s) => drawPhone(ctx, x, y, s, dpr), wx: -120, z01: 0.18, bobP: 0 },
-      { draw: (x, y, s) => drawQuote(ctx, x, y, s, dpr), wx: -35, z01: 0.28, bobP: 1.1 },
-      { draw: (x, y, s) => drawSchedule(ctx, x, y, s, dpr), wx: 95, z01: 0.38, bobP: 2.0 },
-      { draw: (x, y, s) => drawMessages(ctx, x, y, s, dpr), wx: -85, z01: 0.55, bobP: 0.5 },
-      { draw: (x, y, s) => drawApprove(ctx, x, y, s, dpr, approved, pulse), wx: 110, z01: 0.62, bobP: 1.6 }
-    ];
+      const z = near + (inDemo ? 85 : 100);
+      // Early demo: bottom strip under the live-demo card. Late hero: under SCROLL, above demo intro.
+      const minY = h * (inDemo && st.t < 0.5 ? 0.86 : inDemo ? 0.78 : onHero ? 0.74 : 0.74);
+      items.forEach((item) => {
+        const by = bob * 2 * dpr * Math.sin(item.bobP + 1);
+        const [bx, byy, s] = project(item.wx * dpr * 0.92 + sway, -2 * dpr + by, z, vpX, vpY, focal);
+        const scale = Math.min(Math.max(s * 0.92, 0.7), 1.05);
+        if (byy > minY) item.draw(bx, byy, scale);
+      });
+    }
 
-    items.forEach((item) => {
-      const z = near + 70 + item.z01 * 320;
-      const by = bob * 6 * dpr * Math.sin(item.bobP + 1);
-      const [bx, byy, s] = project(item.wx * dpr + sway, -22 * dpr + by, z, vpX, vpY, focal);
-      const scale = Math.min(Math.max(s * 0.95, 0.7), 1.35);
-      item.draw(bx, byy, scale);
-    });
-    ctx.restore();
-
-    // Ticket only on demo station
+    // Ticket only on demo station — low in the stage, not through the demo intro copy
     if (ticket && inDemo) {
       const travel = 0.12 + st.ticketTravel * 0.72;
-      const z = near + 40 + travel * 240;
-      const [kx, ky, s] = project(0, 6 * dpr, z, vpX, vpY, focal);
-      ctx.globalAlpha = Math.min(1, 0.35 + st.ticketTravel);
-      drawTicket(ctx, kx, ky - 18 * dpr, s, ticket, dpr);
-      ctx.globalAlpha = 1;
+      const z = near + 55 + travel * 180;
+      const [kx, ky, s] = project(0, 10 * dpr, z, vpX, vpY, focal);
+      if (ky > h * 0.84) {
+        ctx.globalAlpha = Math.min(1, 0.35 + st.ticketTravel);
+        drawTicket(ctx, kx, ky, s, ticket, dpr);
+        ctx.globalAlpha = 1;
+      }
     }
   }
 
